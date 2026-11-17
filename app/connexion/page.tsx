@@ -1,211 +1,326 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase'; // Import direct de l'instance centralisée
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import { ChevronLeft, ArrowRight, ShieldCheck, GraduationCap, Users, KeyRound } from 'lucide-react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import Logo from '@/app/components/Logo';
+import {
+  Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, Loader2,
+  AlertCircle, CheckCircle2, KeyRound
+} from 'lucide-react';
 
-export default function ConnexionPage() {
+// Masque le texte en CSS (au lieu de type="password") pour que Chrome
+// n'affiche pas sa bulle « mot de passe sécurisé ».
+const maskStyle = { WebkitTextSecurity: 'disc' } as React.CSSProperties;
+const noManager = {
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  autoCapitalize: 'off',
+  spellCheck: false,
+  'data-lpignore': 'true',
+  'data-1p-ignore': true,
+  'data-form-type': 'other',
+} as const;
+
+function SetPasswordInner() {
   const router = useRouter();
-  const [currentPage, setCurrentPage] = useState<'landing' | 'about'>('landing');
-  
-  const [email, setEmail] = useState('');
+  const params = useSearchParams();
+
+  const [step, setStep] = useState<'email' | 'code' | 'done'>('email');
+  const [email, setEmail] = useState(params.get('email') || '');
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
-  
-  const [isProfessor, setIsProfessor] = useState(false);
-  const [professorData, setProfessorData] = useState<any>(null);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
-  // Étape 1 : Vérifier l'e-mail dans la base de données (Lecture seule)
-  const handleCheckEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail) return;
-    
-    setIsLoading(true);
-    setErrorMessage('');
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
+  const strength = useMemo(() => {
+    let s = 0;
+    if (password.length >= 8) s++;
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) s++;
+    if (/\d/.test(password)) s++;
+    if (/[^A-Za-z0-9]/.test(password) || password.length >= 12) s++;
+    return s;
+  }, [password]);
+
+  const strengthLabel = ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent'][password ? strength : 0];
+  const strengthColor = ['bg-slate-200', 'bg-rose-500', 'bg-amber-500', 'bg-lime-500', 'bg-emerald-500'][password ? strength : 0];
+
+  const sendCode = async () => {
+    const clean = email.trim().toLowerCase();
+    if (!clean || loading) return;
+    setLoading(true);
+    setError('');
     try {
-      const { data, error } = await supabase
-        .from('professors')
-        .select('*')
-        .ilike('email', cleanEmail)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (data) {
-        const isPasswordEmpty = !data.password || String(data.password).trim() === '';
-
-        if (isPasswordEmpty) {
-          router.push(`/set-password?email=${encodeURIComponent(cleanEmail)}`);
-        } else {
-          setProfessorData(data);
-          setIsProfessor(true);
-          setIsLoading(false);
-        }
-      } else {
-        setErrorMessage("Vous n'avez pas le droit de vous connecter. Cet e-mail n'est pas reconnu.");
-        setIsLoading(false);
-      }
-    } catch (err) {
-      console.error("Erreur lors de la vérification :", err);
-      setErrorMessage("Une erreur est survenue. Veuillez réessayer.");
-      setIsLoading(false);
+      const res = await fetch('/api/password/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: clean }),
+      });
+      if (!res.ok) throw new Error();
+      setStep('code');
+      setCooldown(60);
+    } catch {
+      setError("Impossible d'envoyer le code. Réessayez.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Étape 2 : Vérifier le mot de passe et stocker l'ID dans le navigateur (LocalStorage)
-  const handleProfessorLogin = async (e: React.FormEvent) => {
+  const submitReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    setErrorMessage('');
+    if (loading) return;
+    setError('');
 
-    if (professorData && professorData.password === password) {
-      const cleanEmail = email.trim().toLowerCase();
-      
-      // Stockage local uniquement (aucun impact sur la base de données)
-      localStorage.setItem('professor_email', cleanEmail);
-      localStorage.setItem('professor_id', professorData.id);
-      localStorage.setItem('professor_data', JSON.stringify(professorData));
-      
-      const isAdmin = professorData.is_admin === true || 
-                      String(professorData.is_admin).toLowerCase() === 'true';
+    if (password.length < 8) return setError('Le mot de passe doit contenir au moins 8 caractères.');
+    if (password !== confirm) return setError('Les mots de passe ne correspondent pas.');
 
-      if (isAdmin) {
-        localStorage.setItem('is_admin', 'true');
-        router.replace('/admin');
-      } else {
-        localStorage.removeItem('is_admin');
-        router.replace('/prof');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/password/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), code, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Code invalide ou expiré.');
+        return;
       }
-    } else {
-      setErrorMessage("Mot de passe incorrect. Veuillez réessayer.");
-      setIsLoading(false);
+      router.replace('/connexion');
+      return;
+    } catch {
+      setError('Une erreur est survenue. Réessayez.');
+    } finally {
+      setLoading(false);
     }
   };
+
+  const input =
+    'peer w-full rounded-2xl border border-slate-200 bg-white/80 pl-12 pr-12 pt-6 pb-2.5 text-[15px] font-medium text-slate-900 placeholder-transparent shadow-sm transition-all focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15';
+  const label =
+    'pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 text-sm text-slate-400 transition-all duration-200 ' +
+    'peer-focus:top-3 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-bold peer-focus:text-brand-600 ' +
+    'peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-bold';
+  const icon =
+    'pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400 transition-colors peer-focus:text-brand-600';
+  const primaryBtn =
+    'group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-b from-brand-500 to-brand-600 py-4 text-[15px] font-bold text-white shadow-[0_14px_30px_-12px_rgba(220,59,24,0.7)] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none cursor-pointer';
 
   return (
-    <main className="min-h-screen bg-canvas text-gray-900 font-sans flex flex-col justify-between selection:bg-brand-600 selection:text-white">
-      <Navbar 
-        isMenuOpen={isMenuOpen}
-        setIsMenuOpen={setIsMenuOpen}
-        onOpenHelp={() => {}}
-      />
+    <main className="relative min-h-screen overflow-hidden bg-slate-50 flex items-center justify-center px-4 py-10">
+      <style>{`
+        @keyframes pm-float-a { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(40px,-30px) scale(1.08) } }
+        @keyframes pm-float-b { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(-50px,30px) scale(1.1) } }
+        @keyframes pm-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: translateY(0) } }
+        .pm-rise { animation: pm-rise .6s cubic-bezier(.2,.7,.2,1) both }
+        @media (prefers-reduced-motion: reduce) { .pm-rise, .pm-orb { animation: none !important } }
+      `}</style>
 
-      {currentPage === 'about' && (
-        <section className="flex-1 flex flex-col items-center justify-center px-6 py-12 md:py-16 text-center max-w-5xl mx-auto my-auto">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-gray-900 mb-6">
-            La 1ère plateforme de soutien scolaire sur-mesure au Maroc
-          </h1>
-          <button 
-            onClick={() => setCurrentPage('landing')}
-            className="px-6 py-3 bg-gray-900 text-white font-bold rounded-xl text-sm flex items-center gap-2"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Retour à l'accueil</span>
-          </button>
-        </section>
-      )}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0 opacity-[0.55]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+            maskImage: 'radial-gradient(ellipse 60% 60% at 50% 45%, #000 20%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 60% 60% at 50% 45%, #000 20%, transparent 75%)',
+          }}
+        />
+        <div className="pm-orb absolute -top-32 -left-24 size-[28rem] rounded-full bg-brand-400/40 blur-3xl" style={{ animation: 'pm-float-a 14s ease-in-out infinite' }} />
+        <div className="pm-orb absolute -bottom-40 -right-24 size-[32rem] rounded-full bg-brand-300/40 blur-3xl" style={{ animation: 'pm-float-b 17s ease-in-out infinite' }} />
+      </div>
 
-      {currentPage === 'landing' && (
-        <section className="flex-1 flex flex-col items-center justify-center px-6 py-16 md:py-24 text-center max-w-5xl mx-auto my-auto">
-          <div className="inline-flex items-center gap-2 bg-brand-50 border border-brand-100 px-4 py-1.5 rounded-full mb-8 text-xs font-bold text-brand-600">
-            <span className="w-2 h-2 rounded-full bg-brand-600 animate-pulse" />
-            <span>La 1ère communauté de soutien scolaire au Maroc</span>
-          </div>
+      <div className="pm-rise relative z-10 w-full max-w-[440px]">
+        <div className="mb-8 flex justify-center">
+          <Logo href="/" size="lg" />
+        </div>
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-gray-900 tracking-tight mb-6 max-w-4xl">
-            L’excellence scolaire se construit ensemble
-          </h1>
+        <div className="rounded-[2rem] border border-white/80 bg-white/70 p-8 sm:p-10 shadow-[0_30px_80px_-30px_rgba(15,23,42,0.35)] backdrop-blur-2xl">
 
-          <p className="text-base sm:text-lg text-gray-600 font-medium max-w-2xl mb-10">
-            Les professeurs qualifiés et les meilleurs cours de soutien réunis sur une seule et même plateforme.
-          </p>
+          {/* Indicateur d'étapes */}
+          {step !== 'done' && (
+            <div className="mb-7 flex items-center justify-center gap-2" aria-hidden>
+              {['email', 'code'].map((s) => (
+                <span
+                  key={s}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${step === s ? 'w-10 bg-brand-600' : s === 'email' && step === 'code' ? 'w-6 bg-brand-300' : 'w-6 bg-slate-200'}`}
+                />
+              ))}
+            </div>
+          )}
 
-          {!isProfessor ? (
-            <form onSubmit={handleCheckEmail} className="w-full max-w-xl flex flex-col sm:flex-row items-center gap-3 bg-white p-2 rounded-2xl shadow-xl border border-gray-200/80 mb-4">
-              <input 
-                type="email" 
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Entrez votre adresse e-mail" 
-                className="w-full px-4 py-3.5 text-gray-800 placeholder-gray-400 bg-transparent text-sm sm:text-base focus:outline-none"
-              />
-              <button 
-                type="submit"
-                disabled={isLoading}
-                className="w-full sm:w-auto px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shrink-0 shadow-md flex items-center justify-center gap-2"
-              >
-                <span>{isLoading ? 'Vérification...' : "Se connecter"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleProfessorLogin} className="w-full max-w-xl flex flex-col gap-3 bg-white p-5 rounded-2xl shadow-xl border border-orange-200 mb-4 text-left">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
-                  <KeyRound className="w-3.5 h-3.5" />
-                  <span>Mot de passe requis</span>
+          {/* ÉTAPE 1 : e-mail */}
+          {step === 'email' && (
+            <>
+              <div className="mb-8 text-center">
+                <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
+                  <KeyRound className="size-6" />
                 </div>
-                <button 
-                  type="button" 
-                  onClick={() => { setIsProfessor(false); setPassword(''); }}
-                  className="text-xs text-gray-400 hover:text-gray-600 underline"
-                >
-                  Changer d'e-mail
-                </button>
+                <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-slate-900">
+                  Mot de passe oublié ?
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Nous vous envoyons un code de vérification par e-mail.
+                </p>
               </div>
 
-              <p className="text-xs text-gray-600">
-                Un compte protégé est associé à <b>{email}</b>. Veuillez entrer votre mot de passe :
-              </p>
+              <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} className="space-y-4">
+                <div className="relative">
+                  <input
+                    id="email" type="email" required autoComplete="email" inputMode="email" placeholder=" "
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setError(''); }}
+                    className={input}
+                  />
+                  <Mail className={icon} />
+                  <label htmlFor="email" className={label}>Adresse e-mail</label>
+                </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <input 
-                  type="password" 
+                {error && (
+                  <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-[13px] font-semibold text-rose-700">
+                    <AlertCircle className="size-4 shrink-0" /><span>{error}</span>
+                  </div>
+                )}
+
+                <button type="submit" disabled={loading || !email.trim()} className={primaryBtn}>
+                  {loading ? <Loader2 className="size-5 animate-spin" /> : (<><span>Envoyer le code</span><ArrowRight className="size-[18px] transition-transform group-hover:translate-x-1" /></>)}
+                </button>
+              </form>
+            </>
+          )}
+
+          {/* ÉTAPE 2 : code + nouveau mot de passe */}
+          {step === 'code' && (
+            <>
+              <div className="mb-7 text-center">
+                <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
+                  <Mail className="size-6" />
+                </div>
+                <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-slate-900">
+                  Vérifiez votre e-mail
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Code envoyé à <span className="font-bold text-slate-800">{email.trim().toLowerCase()}</span>
+                </p>
+              </div>
+
+              <form onSubmit={submitReset} className="space-y-4">
+                <input
+                  aria-label="Code à 6 chiffres"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
                   required
                   autoFocus
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Votre mot de passe" 
-                  className="w-full px-4 py-3.5 text-gray-800 placeholder-gray-400 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand-600"
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
+                  placeholder="······"
+                  className="w-full rounded-2xl border border-slate-200 bg-white/80 py-4 text-center text-3xl font-extrabold tracking-[0.5em] text-slate-900 placeholder:text-slate-300 shadow-sm transition-all focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15"
                 />
-                <button 
-                  type="submit"
-                  disabled={isLoading}
-                  className="px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shrink-0 shadow-md flex items-center justify-center gap-2"
-                >
-                  <span>{isLoading ? 'Connexion...' : 'Valider'}</span>
-                  <ArrowRight className="w-4 h-4" />
+
+                <div className="relative">
+                  <input
+                    id="password" name="pm-new-secret" type="text" required {...noManager}
+                    style={showPassword ? undefined : maskStyle} placeholder=" "
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                    className={input}
+                  />
+                  <Lock className={icon} />
+                  <label htmlFor="password" className={label}>Nouveau mot de passe</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+                  </button>
+                </div>
+
+                {/* Force du mot de passe */}
+                <div className="space-y-1.5 -mt-1">
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4].map((i) => (
+                      <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${password && strength >= i ? strengthColor : 'bg-slate-200'}`} />
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-semibold text-slate-400">{strengthLabel}</p>
+                </div>
+
+                <div className="relative">
+                  <input
+                    id="confirm" name="pm-confirm-secret" type="text" required {...noManager}
+                    style={showPassword ? undefined : maskStyle} placeholder=" "
+                    value={confirm}
+                    onChange={(e) => { setConfirm(e.target.value); setError(''); }}
+                    className={input}
+                  />
+                  <Lock className={icon} />
+                  <label htmlFor="confirm" className={label}>Confirmer le mot de passe</label>
+                  {confirm && password === confirm && (
+                    <CheckCircle2 className="absolute right-4 top-1/2 size-5 -translate-y-1/2 text-emerald-500" />
+                  )}
+                </div>
+
+                {error && (
+                  <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-[13px] font-semibold text-rose-700">
+                    <AlertCircle className="size-4 shrink-0" /><span>{error}</span>
+                  </div>
+                )}
+
+                <button type="submit" disabled={loading || code.length !== 6 || !password || !confirm} className={primaryBtn}>
+                  {loading ? <Loader2 className="size-5 animate-spin" /> : (<><span>Valider</span><ArrowRight className="size-[18px] transition-transform group-hover:translate-x-1" /></>)}
                 </button>
+
+                <div className="flex items-center justify-between pt-1 text-xs font-semibold">
+                  <button type="button" onClick={() => { setStep('email'); setCode(''); setError(''); }} className="flex items-center gap-1 text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <ArrowLeft className="size-3.5" />Changer d&apos;e-mail
+                  </button>
+                  <button type="button" onClick={sendCode} disabled={cooldown > 0 || loading} className="text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline cursor-pointer">
+                    {cooldown > 0 ? `Renvoyer (${cooldown}s)` : 'Renvoyer le code'}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+
+          {/* ÉTAPE 3 : succès */}
+          {step === 'done' && (
+            <div className="py-6 text-center">
+              <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-500 border border-emerald-100">
+                <CheckCircle2 className="size-8" />
               </div>
-            </form>
+              <h1 className="font-display text-[28px] font-extrabold tracking-tight text-slate-900">Mot de passe mis à jour</h1>
+              <p className="mt-1.5 text-sm text-slate-500">Redirection vers la connexion…</p>
+            </div>
           )}
+        </div>
 
-          {errorMessage && (
-            <p className="text-xs font-bold text-rose-500 mb-6 bg-rose-50 px-4 py-2 rounded-xl border border-rose-200">
-              {errorMessage}
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm text-gray-500 font-semibold mt-4">
-            <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-brand-600" /><span>Profs vérifiés & certifiés</span></div>
-            <div className="flex items-center gap-2"><GraduationCap className="w-4 h-4 text-brand-600" /><span>Tous niveaux scolaires</span></div>
-            <div className="flex items-center gap-2"><Users className="w-4 h-4 text-brand-600" /><span>Groupes & Cours particuliers</span></div>
-          </div>
-        </section>
-      )}
-
-      <Footer 
-        onNavigateHome={() => setCurrentPage('landing')} 
-        onOpenHelp={() => {}} 
-      />
+        <p className="mt-6 text-center text-sm text-slate-500">
+          <Link href="/connexion" className="font-bold text-brand-600 hover:underline">
+            Retour à la connexion
+          </Link>
+        </p>
+      </div>
     </main>
+  );
+}
+
+export default function SetPasswordPage() {
+  return (
+    <Suspense fallback={null}>
+      <SetPasswordInner />
+    </Suspense>
   );
 }
