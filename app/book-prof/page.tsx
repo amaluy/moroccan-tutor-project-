@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 
@@ -9,7 +9,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export default function StudentRequestPage() {
+function StudentRequestForm() {
   const searchParams = useSearchParams();
   const professorEmail = searchParams.get('prof') || '';
 
@@ -32,7 +32,6 @@ export default function StudentRequestPage() {
     }
 
     try {
-      // On insère directement dans la table "leads"
       const { error: dbError } = await supabase
         .from('leads')
         .insert([
@@ -41,7 +40,7 @@ export default function StudentRequestPage() {
             student_name: studentName,
             student_phone: studentPhone,
             subject: subject,
-            status: 'pending' // En attente de validation par le prof
+            status: 'pending'
           }
         ]);
 
@@ -131,5 +130,19 @@ export default function StudentRequestPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function StudentRequestPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+          <p className="text-sm text-gray-600">Chargement...</p>
+        </div>
+      }
+    >
+      <StudentRequestForm />
+    </Suspense>
   );
 }

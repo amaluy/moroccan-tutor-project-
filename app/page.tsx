@@ -9,12 +9,14 @@ import HeroBackground3D from './components/HeroBackground3D';
 import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/lib/siteconfig';
 import gsap from 'gsap';
-import { 
-  Search, MapPin, BookOpen, CheckCircle2, 
+import {
+  Search, MapPin, BookOpen, CheckCircle2,
   Filter, ShieldCheck, GraduationCap, DollarSign, Laptop,
   Loader2, RefreshCcw, UserPlus, ChevronRight, Star, User,
   ChevronDown, Sparkles, Users, Video, Wallet, BadgeCheck, Gift
 } from 'lucide-react';
+
+type HelpSectionType = 'recherche' | 'acceptee' | 'refusee' | 'avis' | 'inscription' | 'compte';
 
 interface Professor {
   id: string;
@@ -159,7 +161,7 @@ function SectionHeader({ num, label, title, subtitle }: { num: string; label: st
 export default function HomePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
-  const [helpSection, setHelpSection] = useState<'recherche' | 'acceptee' | 'refusee' | 'avis' | 'inscription' | 'compte'>('recherche');
+  const [helpSection, setHelpSection] = useState<HelpSectionType>('recherche');
 
   const [professors, setProfessors] = useState<Professor[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -775,7 +777,7 @@ export default function HomePage() {
         isOpen={isHelpOpen} 
         onClose={() => setIsHelpOpen(false)} 
         helpSection={helpSection} 
-        setHelpSection={setHelpSection} 
+        setHelpSection={(section) => setHelpSection(section as HelpSectionType)} 
       />
 
     </main>

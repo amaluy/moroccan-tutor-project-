@@ -3,11 +3,19 @@
 import React from 'react';
 import { X, ChevronLeft, Info, XCircle, UserPlus } from 'lucide-react';
 
+export type HelpSection =
+  | 'acceptee'
+  | 'refusee'
+  | 'inscription'
+  | 'recherche'
+  | 'avis'
+  | 'compte';
+
 interface HelpModalProps {
   isOpen: boolean;
   onClose: () => void;
-  helpSection: string;
-  setHelpSection: (section: string) => void;
+  helpSection: HelpSection;
+  setHelpSection: (section: HelpSection) => void;
 }
 
 export default function HelpModal({

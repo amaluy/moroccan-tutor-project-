@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request: Request) {
   try {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: 'Clé API Resend non configurée (RESEND_API_KEY)' },
+        { status: 500 }
+      );
+    }
+
+    const resend = new Resend(apiKey);
     const { email, name } = await request.json();
 
     if (!email) {
@@ -12,7 +19,7 @@ export async function POST(request: Request) {
     }
 
     const data = await resend.emails.send({
-      from: 'Support <onboarding@resend.dev>', // Use onboarding@resend.dev for testing, or your custom verified domain later
+      from: 'Support <onboarding@resend.dev>',
       to: [email],
       subject: '🎉 Votre profil de professeur a été validé !',
       html: `
