@@ -10,9 +10,8 @@ import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/lib/siteconfig';
 import gsap from 'gsap';
 import {
-  Search, MapPin, BookOpen, CheckCircle2,
-  Filter, ShieldCheck, GraduationCap, DollarSign, Laptop,
-  Loader2, RefreshCcw, UserPlus, ChevronRight, Star, User,
+  Search, MapPin, CheckCircle2,
+  ShieldCheck, Loader2, UserPlus, ChevronRight, Star, User,
   ChevronDown, Users, Video, Wallet, BadgeCheck, Gift
 } from 'lucide-react';
 
@@ -46,8 +45,6 @@ interface Professor {
   is_admin?: boolean;
 }
 
-// ======================= TRADUCTIONS (EN / DARIJA) =======================
-
 const TRANSLATIONS: Record<Lang, {
   heroTitle: string;
   heroDescStart: string;
@@ -59,23 +56,11 @@ const TRANSLATIONS: Record<Lang, {
   zeroFees: string;
   typingWords: string[];
   stats: { v: string; l: string }[];
-  section1: { num: string; label: string; title: string; subtitle: string };
+  section1: { label: string; title: string; subtitle: string };
   popularSubjects: { title: string; filter: string; count: string; icon: string; color: string }[];
-  section2: { num: string; label: string; title: string; subtitle: string };
+  section2: { label: string; title: string; subtitle: string };
   filters: {
-    title: string;
     reset: string;
-    subject: string;
-    allSubjects: string;
-    level: string;
-    allLevels: string;
-    price: string;
-    allPrices: string;
-    priceRanges: { value: string; label: string }[];
-    location: string;
-    allLocations: string;
-    inPerson: string;
-    online: string;
     found: string;
   };
   loading: string;
@@ -91,11 +76,11 @@ const TRANSLATIONS: Record<Lang, {
   available: string;
   freeFirst: string;
   viewProfile: string;
-  section3: { num: string; label: string; title: string; subtitle: string };
+  section3: { label: string; title: string; subtitle: string };
   whyUs: { title: string; desc: string }[];
-  section4: { num: string; label: string; title: string; subtitle: string };
+  section4: { label: string; title: string; subtitle: string };
   steps: { n: string; title: string; desc: string }[];
-  section5: { num: string; label: string; title: string };
+  section5: { label: string; title: string };
   faqItems: { q: string; a: string }[];
   faqMoreStart: string;
   faqMoreLink: string;
@@ -124,7 +109,6 @@ const TRANSLATIONS: Record<Lang, {
       { v: "1st class", l: "Usually free" },
     ],
     section1: {
-      num: "1",
       label: "Subjects",
       title: "Explore by popular subject",
       subtitle: "Click on a subject to immediately display available teachers.",
@@ -138,30 +122,12 @@ const TRANSLATIONS: Record<Lang, {
       { title: "University Support", filter: "Étude supérieur", count: "50+ Teachers", icon: "🎓", color: "from-violet-500/10 to-purple-500/10 text-violet-600" },
     ],
     section2: {
-      num: "2",
       label: "Teachers",
       title: "Our teachers in Morocco",
       subtitle: "Refine your search: results update automatically.",
     },
     filters: {
-      title: "Filters",
       reset: "Reset",
-      subject: "Subject",
-      allSubjects: "All subjects",
-      level: "Education level",
-      allLevels: "All levels",
-      price: "Hourly rate",
-      allPrices: "All rates",
-      priceRanges: [
-        { value: "0-100", label: "Under 100 DH/h" },
-        { value: "100-150", label: "100 DH - 150 DH/h" },
-        { value: "150-200", label: "150 DH - 200 DH/h" },
-        { value: "200+", label: "Over 200 DH/h" },
-      ],
-      location: "Class location",
-      allLocations: "All locations",
-      inPerson: "At home",
-      online: "Online",
       found: "teacher(s) found",
     },
     loading: "Searching for teachers...",
@@ -178,7 +144,6 @@ const TRANSLATIONS: Record<Lang, {
     freeFirst: "1st class free",
     viewProfile: "View profile",
     section3: {
-      num: "3",
       label: "Benefits",
       title: "Why choose ProfMaroc?",
       subtitle: "A simple, transparent, and 100% free platform for families.",
@@ -190,7 +155,6 @@ const TRANSLATIONS: Record<Lang, {
       { title: "Direct contact", desc: "Message the teacher directly, with no middleman." },
     ],
     section4: {
-      num: "4",
       label: "3 simple steps",
       title: "How does it work?",
       subtitle: "Find and contact your teacher effortlessly.",
@@ -200,7 +164,7 @@ const TRANSLATIONS: Record<Lang, {
       { n: "2", title: "Contact directly", desc: "Connect with no middleman or agency fee to organize your classes." },
       { n: "3", title: "Make steady progress", desc: "Take classes at home or online and progress at your own pace." },
     ],
-    section5: { num: "5", label: "FAQ", title: "Got questions? We have answers" },
+    section5: { label: "FAQ", title: "Got questions? We have answers" },
     faqItems: [
       {
         q: "How much does it cost to connect with a teacher?",
@@ -250,7 +214,6 @@ const TRANSLATIONS: Record<Lang, {
       { v: "أول حصة", l: "غالباً فابور" },
     ],
     section1: {
-      num: "1",
       label: "المواد",
       title: "تصفّح حسب المواد المشهورة",
       subtitle: "كليكي على المادة اللي بغيتي باش تشوف الأساتذة المتاحين مباشرة.",
@@ -264,30 +227,12 @@ const TRANSLATIONS: Record<Lang, {
       { title: "الدعم الجامعي", filter: "Étude supérieur", count: "+50 أستاذ", icon: "🎓", color: "from-violet-500/10 to-purple-500/10 text-violet-600" },
     ],
     section2: {
-      num: "2",
       label: "الأساتذة",
       title: "الأساتذة ديالنا فالمغرب",
       subtitle: "حدد البحث ديالك: النتائج كتحدث تلقائياً.",
     },
     filters: {
-      title: "الفلتر",
       reset: "إعادة تعيين",
-      subject: "المادة",
-      allSubjects: "جميع المواد",
-      level: "المستوى الدراسي",
-      allLevels: "جميع المستويات",
-      price: "الثمن للساعة",
-      allPrices: "جميع الأثمنة",
-      priceRanges: [
-        { value: "0-100", label: "أقل من 100 درهم/س" },
-        { value: "100-150", label: "100 - 150 درهم/س" },
-        { value: "150-200", label: "150 - 200 درهم/س" },
-        { value: "200+", label: "أكثر من 200 درهم/س" },
-      ],
-      location: "مكان الحصة",
-      allLocations: "جميع الأماكن",
-      inPerson: "فالدار",
-      online: "عن بُعد",
       found: "أستاذ(ة) لقيناهم",
     },
     loading: "كنقلّبو على الأساتذة...",
@@ -304,7 +249,6 @@ const TRANSLATIONS: Record<Lang, {
     freeFirst: "أول حصة فابور",
     viewProfile: "شوف البروفيل",
     section3: {
-      num: "3",
       label: "المزايا",
       title: "علاش تختار ProfMaroc؟",
       subtitle: "منصة بسيطة، واضحة، و100% فابور للعائلات.",
@@ -316,7 +260,6 @@ const TRANSLATIONS: Record<Lang, {
       { title: "تواصل مباشر", desc: "هضر مع الأستاذ نيشان بلا وسيط." },
     ],
     section4: {
-      num: "4",
       label: "فـ 3 خطوات",
       title: "كيفاش كيخدم؟",
       subtitle: "لقى الأستاذ ديالك وتواصل معاه بكل سهولة.",
@@ -326,7 +269,7 @@ const TRANSLATIONS: Record<Lang, {
       { n: "2", title: "تواصل مباشرة", desc: "تواصل بلا وسيط ولا عمولة باش تنظمو الحصص." },
       { n: "3", title: "تقدّم براحتك", desc: "تبع حصصك فالدار أو أونلاين وتقدّم على خاطرك." },
     ],
-    section5: { num: "5", label: "الأسئلة الشائعة", title: "عندك أسئلة؟ ها الأجوبة" },
+    section5: { label: "الأسئلة الشائعة", title: "عندك أسئلة؟ ها الأجوبة" },
     faqItems: [
       {
         q: "شحال كيتقام التواصل مع أستاذ؟",
@@ -361,14 +304,10 @@ const TRANSLATIONS: Record<Lang, {
   },
 };
 
-// ======================= DONNÉES =======================
-
 const SUBJECTS = [
   "Maths", "Physique", "Physique et Chimie", "Arabe", "Anglais",
   "Français", "Coach sportif", "SVT", "Étude supérieur"
 ];
-
-const LEVELS = ["Primaire", "Collège", "Secondaire", "Niveau Supérieur"];
 
 const SUBJECT_KEYWORDS: Record<string, string[]> = {
   "Maths": ["maths", "math", "mathematiques"],
@@ -394,8 +333,6 @@ const DECOR_SYMBOLS = [
   { s: "∞", cls: "top-1/3 right-[3%] text-6xl" },
 ];
 
-// ======================= OUTILS =======================
-
 const normalize = (text: string) =>
   text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 
@@ -413,20 +350,14 @@ const scrollToId = (id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 };
 
-function SectionHeader({ num, label, title, subtitle }: { num: string; label: string; title: string; subtitle?: string }) {
+function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="text-center space-y-3 max-w-2xl mx-auto">
-      <div className="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200/80 px-3.5 py-1 rounded-full text-xs font-bold">
-        <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center text-[10px]">{num}</span>
-        {label}
-      </div>
       <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">{title}</h2>
       {subtitle && <p className="text-xs sm:text-sm text-slate-600">{subtitle}</p>}
     </div>
   );
 }
-
-// ======================= PAGE =======================
 
 export default function HomePage() {
   const [lang, setLang] = useState<Lang>('en');
@@ -441,8 +372,6 @@ export default function HomePage() {
 
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
-  const [selectedLevel, setSelectedLevel] = useState('');
-  const [priceRange, setPriceRange] = useState('');
   const [locationType, setLocationType] = useState('');
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -459,13 +388,11 @@ export default function HomePage() {
     }
   }, []);
 
-  // Arrivée depuis une autre page (ex. footer) avec /?matiere=Maths
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get('matiere');
     if (m && SUBJECTS.includes(m)) setSelectedSubject(m);
   }, []);
 
-  // Machine à écrire
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -494,7 +421,6 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, [currentText, isDeleting, currentWordIndex, typingSpeed, t.typingWords]);
 
-  // Chargement + filtrage
   const fetchProfessors = async () => {
     setLoading(true);
     try {
@@ -532,26 +458,6 @@ export default function HomePage() {
           });
         }
 
-        if (selectedLevel) {
-          const cleanLvl = normalize(selectedLevel);
-          results = results.filter(p => {
-            const lvl = normalize(String(p.niveau || p.level || ''));
-            if (!lvl) return true;
-            return lvl.includes(cleanLvl) || cleanLvl.includes(lvl);
-          });
-        }
-
-        if (priceRange) {
-          results = results.filter(p => {
-            const priceVal = Number(p.tarif !== undefined && p.tarif !== null ? p.tarif : p.price) || 0;
-            if (priceRange === '0-100') return priceVal <= 100;
-            if (priceRange === '100-150') return priceVal >= 100 && priceVal <= 150;
-            if (priceRange === '150-200') return priceVal >= 150 && priceVal <= 200;
-            if (priceRange === '200+') return priceVal >= 200;
-            return true;
-          });
-        }
-
         if (locationType) {
           results = results.filter(p => {
             const loc = normalize(String(p.lieu || p.location || ''));
@@ -571,13 +477,11 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProfessors();
-  }, [selectedCity, selectedSubject, selectedLevel, priceRange, locationType]);
+  }, [selectedCity, selectedSubject, locationType]);
 
   const handleReset = () => {
     setSelectedCity('');
     setSelectedSubject('');
-    setSelectedLevel('');
-    setPriceRange('');
     setLocationType('');
   };
 
@@ -590,9 +494,6 @@ export default function HomePage() {
     setSelectedSubject(subject);
     scrollToId('professeurs');
   };
-
-  const selectClass =
-    "w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 font-medium focus:border-slate-700 focus:ring-4 focus:ring-slate-100 focus:outline-none transition duration-200 cursor-pointer";
 
   const dotGrid = {
     backgroundImage: 'radial-gradient(#e2e8f0 1px, transparent 1px)',
@@ -632,8 +533,8 @@ export default function HomePage() {
         }}
       />
 
-      {/* ================= HERO (PLUS ÉPAIS / PLEINE HAUTEUR) ================= */}
-      <section className="bg-white border-b border-slate-200/60 min-h-[85vh] lg:min-h-[92vh] py-24 lg:py-36 px-4 sm:px-8 relative overflow-hidden flex items-center">
+      {/* ================= HERO ================= */}
+      <section className="bg-white border-b border-slate-200/60 min-h-[92vh] py-36 lg:py-44 px-4 sm:px-8 relative overflow-hidden flex items-center">
         <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <HeroBackground3D />
         <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[700px] h-[700px] bg-orange-100/40 rounded-full blur-[160px] pointer-events-none -z-10" />
@@ -724,8 +625,6 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-7xl mx-auto space-y-10">
           <SectionHeader
-            num={t.section1.num}
-            label={t.section1.label}
             title={t.section1.title}
             subtitle={t.section1.subtitle}
           />
@@ -762,89 +661,25 @@ export default function HomePage() {
       <section id="professeurs" className="bg-white border-y border-slate-200/60 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-[90rem] mx-auto space-y-10">
           <SectionHeader
-            num={t.section2.num}
-            label={t.section2.label}
             title={t.section2.title}
             subtitle={t.section2.subtitle}
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            <aside className="lg:col-span-3 lg:sticky lg:top-24">
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200/85 shadow-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
-                  <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
-                    <Filter className="w-4 h-4 text-orange-600" />
-                    {t.filters.title}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="text-xs text-slate-500 hover:text-slate-900 font-semibold cursor-pointer flex items-center gap-1 transition group"
-                  >
-                    <RefreshCcw className="w-3 h-3 group-hover:rotate-180 transition duration-500" />
-                    {t.filters.reset}
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5" /> {t.filters.subject}
-                    </label>
-                    <select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)} className={selectClass}>
-                      <option value="">{t.filters.allSubjects}</option>
-                      {SUBJECTS.map((sub, idx) => (
-                        <option key={idx} value={sub}>{sub}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5" /> {t.filters.level}
-                    </label>
-                    <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className={selectClass}>
-                      <option value="">{t.filters.allLevels}</option>
-                      {LEVELS.map((lvl, idx) => (
-                        <option key={idx} value={lvl}>{lvl}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <DollarSign className="w-3.5 h-3.5" /> {t.filters.price}
-                    </label>
-                    <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className={selectClass}>
-                      <option value="">{t.filters.allPrices}</option>
-                      {t.filters.priceRanges.map((pr) => (
-                        <option key={pr.value} value={pr.value}>{pr.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <Laptop className="w-3.5 h-3.5" /> {t.filters.location}
-                    </label>
-                    <select value={locationType} onChange={(e) => setLocationType(e.target.value)} className={selectClass}>
-                      <option value="">{t.filters.allLocations}</option>
-                      <option value="domicile">{t.filters.inPerson}</option>
-                      <option value="en_ligne">{t.filters.online}</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200 text-center">
-                  <span className="font-bold bg-orange-100 text-orange-800 px-3.5 py-1.5 rounded-full text-xs inline-block">
-                    {professors.length} {t.filters.found}
-                  </span>
-                </div>
+            {(selectedCity || selectedSubject || locationType) && (
+              <div className="lg:col-span-12 text-center">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="rounded-full bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-700 border border-orange-200 hover:bg-orange-100 transition cursor-pointer"
+                >
+                  {lang === 'ma' ? 'شوف جميع الأساتذة' : 'Show all teachers'}
+                </button>
               </div>
-            </aside>
+            )}
 
-            <div className="lg:col-span-9">
+            <div className="lg:col-span-12">
               {loading ? (
                 <div className="bg-slate-50 rounded-3xl border border-slate-200/80 p-16 text-center flex flex-col items-center justify-center gap-3">
                   <Loader2 className="w-8 h-8 text-orange-600 animate-spin" />
@@ -952,8 +787,6 @@ export default function HomePage() {
         <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <div className="relative z-10 max-w-7xl mx-auto space-y-12">
           <SectionHeader
-            num={t.section3.num}
-            label={t.section3.label}
             title={t.section3.title}
             subtitle={t.section3.subtitle}
           />
@@ -979,8 +812,6 @@ export default function HomePage() {
       <section id="comment-ca-marche" className="bg-white border-y border-slate-200/60 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-7xl mx-auto space-y-14">
           <SectionHeader
-            num={t.section4.num}
-            label={t.section4.label}
             title={t.section4.title}
             subtitle={t.section4.subtitle}
           />
@@ -1004,7 +835,7 @@ export default function HomePage() {
       <section id="faq" className="relative overflow-hidden bg-slate-50 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <div className="relative z-10 max-w-4xl mx-auto space-y-12">
-          <SectionHeader num={t.section5.num} label={t.section5.label} title={t.section5.title} />
+          <SectionHeader title={t.section5.title} />
 
           <div className="space-y-4">
             {t.faqItems.map((item, index) => (
