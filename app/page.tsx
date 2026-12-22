@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 type HelpSectionType = 'recherche' | 'acceptee' | 'refusee' | 'avis' | 'inscription' | 'compte';
+type Lang = 'en' | 'ma';
 
 interface Professor {
   id: string;
@@ -45,9 +46,331 @@ interface Professor {
   is_admin?: boolean;
 }
 
-// ======================= DONNÉES =======================
+// ======================= TRADUCTIONS (EN / DARIJA) =======================
 
-const TYPING_WORDS = ["en Maths", "en Français", "en Anglais", "en Physique", "en SVT", "en Arabe"];
+const TRANSLATIONS: Record<Lang, {
+  langLabel: string;
+  flagSrc: string;
+  flagAlt: string;
+  badge: string;
+  heroTitle: string;
+  heroDescStart: string;
+  heroDescBold: string;
+  heroDescEnd: string;
+  ctaFind: string;
+  verifiedProfiles: string;
+  zeroFees: string;
+  typingWords: string[];
+  stats: { v: string; l: string }[];
+  section1: { num: string; label: string; title: string; subtitle: string };
+  popularSubjects: { title: string; filter: string; count: string; icon: string; color: string }[];
+  section2: { num: string; label: string; title: string; subtitle: string };
+  filters: {
+    title: string;
+    reset: string;
+    subject: string;
+    allSubjects: string;
+    level: string;
+    allLevels: string;
+    price: string;
+    allPrices: string;
+    priceRanges: { value: string; label: string }[];
+    location: string;
+    allLocations: string;
+    inPerson: string;
+    online: string;
+    found: string;
+  };
+  loading: string;
+  noResultsTitle: string;
+  noResultsDesc: string;
+  defaultCity: string;
+  defaultSubject: string;
+  defaultTeacher: string;
+  levelPrefix: string;
+  teacherBioSuffix: string;
+  verified: string;
+  reviewsSuffix: string;
+  available: string;
+  freeFirst: string;
+  viewProfile: string;
+  section3: { num: string; label: string; title: string; subtitle: string };
+  whyUs: { title: string; desc: string }[];
+  section4: { num: string; label: string; title: string; subtitle: string };
+  steps: { n: string; title: string; desc: string }[];
+  section5: { num: string; label: string; title: string };
+  faqItems: { q: string; a: string }[];
+  faqMoreStart: string;
+  faqMoreLink: string;
+  banner: {
+    badge: string;
+    title: string;
+    desc: string;
+    cta: string;
+    benefits: string[];
+  };
+}> = {
+  en: {
+    langLabel: 'الدارجة',
+    flagSrc: 'https://flagcdn.com/w40/ma.png',
+    flagAlt: 'Moroccan Flag',
+    badge: "Morocco's #1 tailored tutoring platform",
+    heroTitle: "Find the best teacher",
+    heroDescStart: "Browse freely among our qualified teachers across Morocco. ",
+    heroDescBold: "No agency fees, 0 DH commission",
+    heroDescEnd: ": contact your ideal tutor directly.",
+    ctaFind: "Find my teacher",
+    verifiedProfiles: "Verified Profiles",
+    zeroFees: "0 DH fees",
+    typingWords: ["in Math", "in French", "in English", "in Physics", "in Biology", "in Arabic"],
+    stats: [
+      { v: "100%", l: "No agency fees" },
+      { v: "Verified", l: "Diplomas & IDs" },
+      { v: "All Morocco", l: "Every city" },
+      { v: "1st class", l: "Usually free" },
+    ],
+    section1: {
+      num: "1",
+      label: "Subjects",
+      title: "Explore by popular subject",
+      subtitle: "Click on a subject to immediately display available teachers.",
+    },
+    popularSubjects: [
+      { title: "Mathematics", filter: "Maths", count: "120+ Teachers", icon: "📐", color: "from-blue-500/10 to-indigo-500/10 text-blue-600" },
+      { title: "Physics - Chemistry", filter: "Physique", count: "85+ Teachers", icon: "⚡", color: "from-purple-500/10 to-pink-500/10 text-purple-600" },
+      { title: "French & Languages", filter: "Français", count: "90+ Teachers", icon: "📚", color: "from-emerald-500/10 to-teal-500/10 text-emerald-600" },
+      { title: "English", filter: "Anglais", count: "110+ Teachers", icon: "🌐", color: "from-amber-500/10 to-orange-500/10 text-amber-600" },
+      { title: "Biology (SVT)", filter: "SVT", count: "65+ Teachers", icon: "🧬", color: "from-rose-500/10 to-red-500/10 text-rose-600" },
+      { title: "University Support", filter: "Étude supérieur", count: "50+ Teachers", icon: "🎓", color: "from-violet-500/10 to-purple-500/10 text-violet-600" },
+    ],
+    section2: {
+      num: "2",
+      label: "Teachers",
+      title: "Our teachers in Morocco",
+      subtitle: "Refine your search: results update automatically.",
+    },
+    filters: {
+      title: "Filters",
+      reset: "Reset",
+      subject: "Subject",
+      allSubjects: "All subjects",
+      level: "Education level",
+      allLevels: "All levels",
+      price: "Hourly rate",
+      allPrices: "All rates",
+      priceRanges: [
+        { value: "0-100", label: "Under 100 DH/h" },
+        { value: "100-150", label: "100 DH - 150 DH/h" },
+        { value: "150-200", label: "150 DH - 200 DH/h" },
+        { value: "200+", label: "Over 200 DH/h" },
+      ],
+      location: "Class location",
+      allLocations: "All locations",
+      inPerson: "At home",
+      online: "Online",
+      found: "teacher(s) found",
+    },
+    loading: "Searching for teachers...",
+    noResultsTitle: "No teacher found",
+    noResultsDesc: "No profile matches your current criteria.",
+    defaultCity: "Morocco",
+    defaultSubject: "Tutoring",
+    defaultTeacher: "Teacher",
+    levelPrefix: "Level:",
+    teacherBioSuffix: "Qualified teacher ready to guide you to success.",
+    verified: "Verified",
+    reviewsSuffix: "reviews",
+    available: "Available",
+    freeFirst: "1st class free",
+    viewProfile: "View profile",
+    section3: {
+      num: "3",
+      label: "Benefits",
+      title: "Why choose ProfMaroc?",
+      subtitle: "A simple, transparent, and 100% free platform for families.",
+    },
+    whyUs: [
+      { title: "Verified profiles", desc: "Diplomas and IDs checked before every publication." },
+      { title: "0 DH commission", desc: "You only pay the teacher, with zero agency fees." },
+      { title: "At home or online", desc: "Pick the format that suits you, with or without travel." },
+      { title: "Direct contact", desc: "Message the teacher directly, with no middleman." },
+    ],
+    section4: {
+      num: "4",
+      label: "3 simple steps",
+      title: "How does it work?",
+      subtitle: "Find and contact your teacher effortlessly.",
+    },
+    steps: [
+      { n: "1", title: "Find your teacher", desc: "Pick a subject or use filters to find the ideal teacher for your level and budget." },
+      { n: "2", title: "Contact directly", desc: "Connect with no middleman or agency fee to organize your classes." },
+      { n: "3", title: "Make steady progress", desc: "Take classes at home or online and progress at your own pace." },
+    ],
+    section5: { num: "5", label: "FAQ", title: "Got questions? We have answers" },
+    faqItems: [
+      {
+        q: "How much does it cost to connect with a teacher?",
+        a: "It's 100% free! ProfMaroc charges no connection fees and no commission on lessons."
+      },
+      {
+        q: "How does the free first lesson work?",
+        a: "Most of our teachers offer a 30-minute intro or first lesson for free to get to know each other and assess the student's level."
+      },
+      {
+        q: "Are lessons held at home or online?",
+        a: "You choose! Each profile states whether the teacher travels to your home, hosts you, or teaches online via webcam."
+      },
+      {
+        q: "How are teachers' skills verified?",
+        a: "Every profile on ProfMaroc goes through strict verification of diplomas, IDs, and student reviews."
+      }
+    ],
+    faqMoreStart: "Another question?",
+    faqMoreLink: "Contact us",
+    banner: {
+      badge: "Join our network",
+      title: "Are you a teacher? Join ProfMaroc!",
+      desc: "Create your profile, set your own rates, and receive requests directly from students near you.",
+      cta: "Create my profile",
+      benefits: [
+        "Free profile creation",
+        "Set your rates freely",
+        "Receive student requests directly",
+      ],
+    },
+  },
+  ma: {
+    langLabel: 'EN',
+    flagSrc: 'https://flagcdn.com/w40/gb.png',
+    flagAlt: 'English Flag',
+    badge: "المنصة رقم 1 للدعم المدرسي فالمغرب",
+    heroTitle: "لقى أحسن أستاذ",
+    heroDescStart: "قلّب بحرية بين الأساتذة المؤهلين ديالنا فالمغرب كامل. ",
+    heroDescBold: "بلا مصاريف وكالة، 0 درهم عمولة",
+    heroDescEnd: ": تواصل مباشرة مع الأستاذ اللي يناسبك.",
+    ctaFind: "لقى الأستاذ ديالي",
+    verifiedProfiles: "بروفيلات موثّقة",
+    zeroFees: "0 درهم مصاريف",
+    typingWords: ["فـ الماط", "فـ الفرنسية", "فـ الإنجليزية", "فـ الفيزيك", "فـ علوم الحياة", "فـ العربية"],
+    stats: [
+      { v: "100%", l: "بلا مصاريف وكالة" },
+      { v: "موثّقين", l: "ديبلومات وهويات" },
+      { v: "المغرب كامل", l: "جميع المدن" },
+      { v: "أول حصة", l: "غالباً فابور" },
+    ],
+    section1: {
+      num: "1",
+      label: "المواد",
+      title: "تصفّح حسب المواد المشهورة",
+      subtitle: "كليكي على المادة اللي بغيتي باش تشوف الأساتذة المتاحين مباشرة.",
+    },
+    popularSubjects: [
+      { title: "الرياضيات", filter: "Maths", count: "+120 أستاذ", icon: "📐", color: "from-blue-500/10 to-indigo-500/10 text-blue-600" },
+      { title: "الفيزيك والكيمياء", filter: "Physique", count: "+85 أستاذ", icon: "⚡", color: "from-purple-500/10 to-pink-500/10 text-purple-600" },
+      { title: "الفرنسية واللغات", filter: "Français", count: "+90 أستاذ", icon: "📚", color: "from-emerald-500/10 to-teal-500/10 text-emerald-600" },
+      { title: "الإنجليزية", filter: "Anglais", count: "+110 أستاذ", icon: "🌐", color: "from-amber-500/10 to-orange-500/10 text-amber-600" },
+      { title: "علوم الحياة والأرض", filter: "SVT", count: "+65 أستاذ", icon: "🧬", color: "from-rose-500/10 to-red-500/10 text-rose-600" },
+      { title: "الدعم الجامعي", filter: "Étude supérieur", count: "+50 أستاذ", icon: "🎓", color: "from-violet-500/10 to-purple-500/10 text-violet-600" },
+    ],
+    section2: {
+      num: "2",
+      label: "الأساتذة",
+      title: "الأساتذة ديالنا فالمغرب",
+      subtitle: "حدد البحث ديالك: النتائج كتحدث تلقائياً.",
+    },
+    filters: {
+      title: "الفلتر",
+      reset: "إعادة تعيين",
+      subject: "المادة",
+      allSubjects: "جميع المواد",
+      level: "المستوى الدراسي",
+      allLevels: "جميع المستويات",
+      price: "الثمن للساعة",
+      allPrices: "جميع الأثمنة",
+      priceRanges: [
+        { value: "0-100", label: "أقل من 100 درهم/س" },
+        { value: "100-150", label: "100 - 150 درهم/س" },
+        { value: "150-200", label: "150 - 200 درهم/س" },
+        { value: "200+", label: "أكثر من 200 درهم/س" },
+      ],
+      location: "مكان الحصة",
+      allLocations: "جميع الأماكن",
+      inPerson: "فالدار",
+      online: "عن بُعد",
+      found: "أستاذ(ة) لقيناهم",
+    },
+    loading: "كنقلّبو على الأساتذة...",
+    noResultsTitle: "مالقينا تا أستاذ",
+    noResultsDesc: "ما كاين تا بروفيل كيوافق هاد المعايير.",
+    defaultCity: "المغرب",
+    defaultSubject: "دعم مدرسي",
+    defaultTeacher: "أستاذ",
+    levelPrefix: "المستوى:",
+    teacherBioSuffix: "أستاذ مؤهل واجد يعاونك باش تنجح.",
+    verified: "موثّق",
+    reviewsSuffix: "آراء",
+    available: "متاح",
+    freeFirst: "أول حصة فابور",
+    viewProfile: "شوف البروفيل",
+    section3: {
+      num: "3",
+      label: "المزايا",
+      title: "علاش تختار ProfMaroc؟",
+      subtitle: "منصة بسيطة، واضحة، و100% فابور للعائلات.",
+    },
+    whyUs: [
+      { title: "بروفيلات موثّقة", desc: "كنتحققو من الديبلومات والبطاقة الوطنية قبل النشر." },
+      { title: "0 درهم عمولة", desc: "كتخلص غير الأستاذ، بلا تا مصاريف وكالة." },
+      { title: "فالدار أو عن بُعد", desc: "اختار الطريقة اللي كتناسبك بلا عناء." },
+      { title: "تواصل مباشر", desc: "هضر مع الأستاذ نيشان بلا وسيط." },
+    ],
+    section4: {
+      num: "4",
+      label: "فـ 3 خطوات",
+      title: "كيفاش كيخدم؟",
+      subtitle: "لقى الأستاذ ديالك وتواصل معاه بكل سهولة.",
+    },
+    steps: [
+      { n: "1", title: "لقى الأستاذ ديالك", desc: "اختار المادة أو استعمل الفلتر باش تلقى الأستاذ المناسب لمستواك وميزانيتك." },
+      { n: "2", title: "تواصل مباشرة", desc: "تواصل بلا وسيط ولا عمولة باش تنظمو الحصص." },
+      { n: "3", title: "تقدّم براحتك", desc: "تبع حصصك فالدار أو أونلاين وتقدّم على خاطرك." },
+    ],
+    section5: { num: "5", label: "الأسئلة الشائعة", title: "عندك أسئلة؟ ها الأجوبة" },
+    faqItems: [
+      {
+        q: "شحال كيتقام التواصل مع أستاذ؟",
+        a: "100% فابور! ProfMaroc ما كياخد تا مصاريف ربط ولا عمولة على الحصص."
+      },
+      {
+        q: "كيفاش كدوز أول حصة فابور؟",
+        a: "أغلب الأساتذة كيعطيو أول حصة أو لقاء ديال 30 دقيقة فابور باش تعرفو بعضياتكم وتقيسو المستوى."
+      },
+      {
+        q: "واش الحصص كيكونو فالدار ولا أونلاين؟",
+        a: "الاختيار ديالك! كل أستاذ كيبين فالبروفيل ديالو واش كيجي للدار، كيستقبل، أو كيقري أونلاين."
+      },
+      {
+        q: "كيفاش كتحققو من كفاءة الأساتذة؟",
+        a: "جميع البروفيلات كيدوزو من تحقق صارم من الديبلومات، الهوية، وآراء التلاميذ."
+      }
+    ],
+    faqMoreStart: "عندك سؤال آخر؟",
+    faqMoreLink: "تواصل معنا",
+    banner: {
+      badge: "انضم للشبكة ديالنا",
+      title: "واش نتا أستاذ؟ انضم لـ ProfMaroc!",
+      desc: "صاوب البروفيل ديالك، حدد الأثمنة ديالك براسك، واستقبل طلبات التلاميذ قراب ليك.",
+      cta: "صاوب البروفيل ديالي",
+      benefits: [
+        "إنشاء البروفيل فابور",
+        "حدد الأثمنة ديالك بحرية",
+        "استقبل طلبات التلاميذ مباشرة",
+      ],
+    },
+  },
+};
+
+// ======================= DONNÉES =======================
 
 const SUBJECTS = [
   "Maths", "Physique", "Physique et Chimie", "Arabe", "Anglais",
@@ -68,52 +391,8 @@ const SUBJECT_KEYWORDS: Record<string, string[]> = {
   "Étude supérieur": ["superieur", "universit", "etudesup"],
 };
 
-const POPULAR_SUBJECTS = [
-  { title: "Mathématiques", filter: "Maths", count: "120+ Profs", icon: "📐", color: "from-blue-500/10 to-indigo-500/10 text-blue-600" },
-  { title: "Physique - Chimie", filter: "Physique", count: "85+ Profs", icon: "⚡", color: "from-purple-500/10 to-pink-500/10 text-purple-600" },
-  { title: "Français & Langues", filter: "Français", count: "90+ Profs", icon: "📚", color: "from-emerald-500/10 to-teal-500/10 text-emerald-600" },
-  { title: "Anglais", filter: "Anglais", count: "110+ Profs", icon: "🌐", color: "from-amber-500/10 to-orange-500/10 text-amber-600" },
-  { title: "SVT & Biologie", filter: "SVT", count: "65+ Profs", icon: "🧬", color: "from-rose-500/10 to-red-500/10 text-rose-600" },
-  { title: "Soutien Universitaire", filter: "Étude supérieur", count: "50+ Profs", icon: "🎓", color: "from-violet-500/10 to-purple-500/10 text-violet-600" },
-];
-
-const WHY_US = [
-  { icon: BadgeCheck, title: "Profils vérifiés", desc: "Diplômes et pièces d'identité contrôlés avant chaque publication." },
-  { icon: Wallet, title: "0 DH de commission", desc: "Vous payez uniquement le professeur, sans aucun frais d'agence." },
-  { icon: Video, title: "À domicile ou en ligne", desc: "Choisissez le format qui vous convient, avec ou sans déplacement." },
-  { icon: Users, title: "Contact direct", desc: "Échangez directement avec le professeur, sans intermédiaire." },
-];
-
-const STEPS = [
-  { n: "1", title: "Trouvez votre prof", desc: "Choisissez une matière ou utilisez les filtres pour dénicher le professeur idéal selon votre niveau et votre budget." },
-  { n: "2", title: "Contactez directement", desc: "Échangez sans intermédiaire ni commission d'agence avec le professeur pour organiser vos cours." },
-  { n: "3", title: "Progressez sereinement", desc: "Suivez vos cours à domicile ou en ligne et progressez à votre rythme vers la réussite." },
-];
-
-const TEACHER_BENEFITS = [
-  { icon: Gift, text: "Création de profil gratuite" },
-  { icon: Wallet, text: "Vous fixez librement vos tarifs" },
-  { icon: Users, text: "Recevez directement les demandes d'élèves" },
-];
-
-const FAQ_ITEMS = [
-  {
-    q: "Combien coûte la mise en relation avec un professeur ?",
-    a: "C'est 100% gratuit ! ProfMaroc n'applique aucun frais de mise en relation ni aucune commission sur les cours."
-  },
-  {
-    q: "Comment se déroule le premier cours offert ?",
-    a: "La majorité de nos professeurs proposent un premier cours ou entretien de 30 minutes offert pour faire connaissance et évaluer le niveau de l'élève."
-  },
-  {
-    q: "Les cours se déroulent-ils à domicile ou en ligne ?",
-    a: "Vous avez le choix ! Chaque professeur indique sur son profil s'il se déplace à votre domicile, s'il reçoit chez lui, ou s'il donne des cours à distance via webcam."
-  },
-  {
-    q: "Comment vérifier les compétences d'un professeur ?",
-    a: "Tous les profils affichés sur ProfMaroc font l'objet d'une vérification stricte des diplômes, des pièces d'identité et des avis laissés par d'autres élèves."
-  }
-];
+const WHY_US_ICONS = [BadgeCheck, Wallet, Video, Users];
+const TEACHER_BENEFIT_ICONS = [Gift, Wallet, Users];
 
 const DECOR_SYMBOLS = [
   { s: "π", cls: "top-8 left-[6%] text-6xl" },
@@ -159,6 +438,9 @@ function SectionHeader({ num, label, title, subtitle }: { num: string; label: st
 // ======================= PAGE =======================
 
 export default function HomePage() {
+  const [lang, setLang] = useState<Lang>('en');
+  const t = TRANSLATIONS[lang];
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [helpSection, setHelpSection] = useState<HelpSectionType>('recherche');
@@ -174,6 +456,13 @@ export default function HomePage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const heroRef = useRef<HTMLDivElement>(null);
+
+  const toggleLang = () => {
+    setLang((prev) => (prev === 'en' ? 'ma' : 'en'));
+    setCurrentWordIndex(0);
+    setCurrentText('');
+    setIsDeleting(false);
+  };
 
   useEffect(() => {
     if (heroRef.current) {
@@ -198,7 +487,8 @@ export default function HomePage() {
   const [typingSpeed, setTypingSpeed] = useState(120);
 
   useEffect(() => {
-    const fullText = TYPING_WORDS[currentWordIndex];
+    const words = t.typingWords;
+    const fullText = words[currentWordIndex % words.length];
     const handleTyping = () => {
       if (!isDeleting) {
         setCurrentText(fullText.substring(0, currentText.length + 1));
@@ -210,14 +500,14 @@ export default function HomePage() {
         setCurrentText(fullText.substring(0, currentText.length - 1));
         if (currentText === "") {
           setIsDeleting(false);
-          setCurrentWordIndex((prev) => (prev + 1) % TYPING_WORDS.length);
+          setCurrentWordIndex((prev) => (prev + 1) % words.length);
           setTypingSpeed(120);
         }
       }
     };
     const timer = setTimeout(handleTyping, typingSpeed);
     return () => clearTimeout(timer);
-  }, [currentText, isDeleting, currentWordIndex, typingSpeed]);
+  }, [currentText, isDeleting, currentWordIndex, typingSpeed, t.typingWords]);
 
   // Chargement + filtrage
   const fetchProfessors = async () => {
@@ -316,9 +606,26 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col justify-between selection:bg-orange-500 selection:text-white">
-      
-      <Navbar 
+    <main
+      dir={lang === 'ma' ? 'rtl' : 'ltr'}
+      className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col justify-between selection:bg-orange-500 selection:text-white"
+    >
+      {/* Bouton Drapeau EN / الدارجة */}
+      <button
+        type="button"
+        onClick={toggleLang}
+        aria-label="Switch language"
+        className="fixed top-20 right-4 z-50 flex items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200 hover:border-orange-400 shadow-lg hover:shadow-xl px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 transition-all duration-200 cursor-pointer"
+      >
+        <img
+          src={t.flagSrc}
+          alt={t.flagAlt}
+          className="w-5 h-3.5 object-cover rounded-[2px] border border-slate-200"
+        />
+        <span>{t.langLabel}</span>
+      </button>
+
+      <Navbar
         isLoggedIn={false}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
@@ -337,54 +644,57 @@ export default function HomePage() {
             {d.s}
           </span>
         ))}
-        
+
         <div ref={heroRef} className="max-w-[90rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left lg:pl-12">
-            
+          <div className="lg:col-span-6 space-y-6 text-center lg:text-start lg:ps-12">
+
             <div className="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200/80 px-4 py-1.5 rounded-full text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5 text-orange-600" />
-              <span>N°1 du soutien scolaire sur mesure au Maroc</span>
+              <span>{t.badge}</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.2] tracking-tight min-h-[140px] sm:min-h-[180px]">
-              Trouvez le meilleur professeur <br />
+              {t.heroTitle} <br />
               <span className="text-orange-600 inline-flex items-center">
                 {currentText}
-                <span className="inline-block w-1 h-8 sm:h-12 ml-1 bg-orange-500 animate-pulse"></span>
+                <span className="inline-block w-1 h-8 sm:h-12 mx-1 bg-orange-500 animate-pulse"></span>
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Recherchez librement parmi nos professeurs qualifiés partout au Maroc. <strong className="text-slate-900 font-semibold">Aucun frais d'agence, 0 DH de commission</strong> : contactez directement votre enseignant idéal.
+              {t.heroDescStart}
+              <strong className="text-slate-900 font-semibold">{t.heroDescBold}</strong>
+              {t.heroDescEnd}
             </p>
 
             <div className="flex justify-center lg:justify-start pt-1">
               <button
+                type="button"
                 onClick={() => scrollToId('matieres')}
                 className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-7 py-4 rounded-2xl text-sm shadow-xl transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               >
                 <Search className="w-4 h-4" />
-                Trouver mon professeur
+                {t.ctaFind}
               </button>
             </div>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs sm:text-sm font-semibold">
               <span className="flex items-center gap-2 text-emerald-700 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200/60">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                Profils Vérifiés
+                {t.verifiedProfiles}
               </span>
               <span className="flex items-center gap-2 text-slate-700 bg-slate-100 px-3.5 py-2 rounded-xl">
                 <CheckCircle2 className="w-4 h-4 text-slate-700" />
-                0 DH de frais
+                {t.zeroFees}
               </span>
             </div>
           </div>
 
           <div className="lg:col-span-6 relative w-full flex items-center justify-center lg:justify-end">
             <div className="relative w-full max-w-4xl transform hover:scale-[1.02] transition duration-500">
-              <img 
-                src="/Design sans titre(6).png" 
-                alt="Illustration ProfMaroc" 
+              <img
+                src="/Design sans titre(6).png"
+                alt="ProfMaroc"
                 className="w-full h-auto object-contain mix-blend-multiply scale-125"
               />
             </div>
@@ -395,12 +705,7 @@ export default function HomePage() {
       {/* ================= STATS ================= */}
       <section className="bg-orange-50 border-y border-orange-100 py-10 px-4">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {[
-            { v: "100%", l: "Sans frais d'agence" },
-            { v: "Vérifiés", l: "Diplômes & identités" },
-            { v: "Tout le Maroc", l: "Toutes les villes" },
-            { v: "1er cours", l: "Généralement offert" },
-          ].map((s, i) => (
+          {t.stats.map((s, i) => (
             <div key={i} className="space-y-1">
               <p className="text-2xl lg:text-4xl font-black text-orange-600">{s.v}</p>
               <p className="text-xs sm:text-sm text-slate-600 font-medium">{s.l}</p>
@@ -420,17 +725,18 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-7xl mx-auto space-y-10">
           <SectionHeader
-            num="1"
-            label="Matières"
-            title="Explorez par matière populaire"
-            subtitle="Cliquez sur la matière de votre choix pour afficher directement les enseignants disponibles."
+            num={t.section1.num}
+            label={t.section1.label}
+            title={t.section1.title}
+            subtitle={t.section1.subtitle}
           />
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {POPULAR_SUBJECTS.map((item, idx) => {
+            {t.popularSubjects.map((item, idx) => {
               const isActive = selectedSubject === item.filter;
               return (
                 <button
+                  type="button"
                   key={idx}
                   onClick={() => handleSubjectClick(item.filter)}
                   className={`bg-white p-5 rounded-3xl border shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center space-y-3 group cursor-pointer hover:-translate-y-1 ${
@@ -443,7 +749,7 @@ export default function HomePage() {
                   <div>
                     <h3 className="font-bold text-slate-900 text-xs sm:text-sm">{item.title}</h3>
                     <span className={`text-[10px] font-semibold ${isActive ? 'text-orange-600' : 'text-slate-500'}`}>
-                      {isActive ? '✓ Sélectionnée' : item.count}
+                      {isActive ? '✓ ' : ''}{item.count}
                     </span>
                   </div>
                 </button>
@@ -457,10 +763,10 @@ export default function HomePage() {
       <section id="professeurs" className="bg-white border-y border-slate-200/60 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-[90rem] mx-auto space-y-10">
           <SectionHeader
-            num="2"
-            label="Professeurs"
-            title="Nos professeurs au Maroc"
-            subtitle="Affinez votre recherche : les résultats se mettent à jour automatiquement."
+            num={t.section2.num}
+            label={t.section2.label}
+            title={t.section2.title}
+            subtitle={t.section2.subtitle}
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -470,25 +776,25 @@ export default function HomePage() {
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3.5">
                   <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
                     <Filter className="w-4 h-4 text-orange-600" />
-                    Filtres
+                    {t.filters.title}
                   </h3>
-                  <button 
-                    type="button" 
-                    onClick={handleReset} 
+                  <button
+                    type="button"
+                    onClick={handleReset}
                     className="text-xs text-slate-500 hover:text-slate-900 font-semibold cursor-pointer flex items-center gap-1 transition group"
                   >
                     <RefreshCcw className="w-3 h-3 group-hover:rotate-180 transition duration-500" />
-                    Réinitialiser
+                    {t.filters.reset}
                   </button>
                 </div>
 
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5" /> Matière
+                      <BookOpen className="w-3.5 h-3.5" /> {t.filters.subject}
                     </label>
                     <select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)} className={selectClass}>
-                      <option value="">Toutes les matières</option>
+                      <option value="">{t.filters.allSubjects}</option>
                       {SUBJECTS.map((sub, idx) => (
                         <option key={idx} value={sub}>{sub}</option>
                       ))}
@@ -497,10 +803,10 @@ export default function HomePage() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5" /> Niveau d'études
+                      <GraduationCap className="w-3.5 h-3.5" /> {t.filters.level}
                     </label>
                     <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className={selectClass}>
-                      <option value="">Tous les niveaux</option>
+                      <option value="">{t.filters.allLevels}</option>
                       {LEVELS.map((lvl, idx) => (
                         <option key={idx} value={lvl}>{lvl}</option>
                       ))}
@@ -509,32 +815,31 @@ export default function HomePage() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <DollarSign className="w-3.5 h-3.5" /> Tarif horaire
+                      <DollarSign className="w-3.5 h-3.5" /> {t.filters.price}
                     </label>
                     <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className={selectClass}>
-                      <option value="">Tous les tarifs</option>
-                      <option value="0-100">Moins de 100 DH/h</option>
-                      <option value="100-150">100 DH - 150 DH/h</option>
-                      <option value="150-200">150 DH - 200 DH/h</option>
-                      <option value="200+">Plus de 200 DH/h</option>
+                      <option value="">{t.filters.allPrices}</option>
+                      {t.filters.priceRanges.map((pr) => (
+                        <option key={pr.value} value={pr.value}>{pr.label}</option>
+                      ))}
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <Laptop className="w-3.5 h-3.5" /> Lieu du cours
+                      <Laptop className="w-3.5 h-3.5" /> {t.filters.location}
                     </label>
                     <select value={locationType} onChange={(e) => setLocationType(e.target.value)} className={selectClass}>
-                      <option value="">Tous les lieux</option>
-                      <option value="domicile">À domicile</option>
-                      <option value="en_ligne">En ligne</option>
+                      <option value="">{t.filters.allLocations}</option>
+                      <option value="domicile">{t.filters.inPerson}</option>
+                      <option value="en_ligne">{t.filters.online}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-slate-200 text-center">
                   <span className="font-bold bg-orange-100 text-orange-800 px-3.5 py-1.5 rounded-full text-xs inline-block">
-                    {professors.length} professeur(s) trouvé(s)
+                    {professors.length} {t.filters.found}
                   </span>
                 </div>
               </div>
@@ -544,7 +849,7 @@ export default function HomePage() {
               {loading ? (
                 <div className="bg-slate-50 rounded-3xl border border-slate-200/80 p-16 text-center flex flex-col items-center justify-center gap-3">
                   <Loader2 className="w-8 h-8 text-orange-600 animate-spin" />
-                  <p className="text-sm font-semibold text-slate-600">Recherche des professeurs en cours...</p>
+                  <p className="text-sm font-semibold text-slate-600">{t.loading}</p>
                 </div>
               ) : professors.length === 0 ? (
                 <div className="bg-slate-50 rounded-3xl border border-slate-200/80 p-16 text-center space-y-4">
@@ -552,14 +857,15 @@ export default function HomePage() {
                     <Search className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-base font-bold text-slate-900">Aucun professeur trouvé</p>
-                    <p className="text-xs text-slate-500">Aucun profil ne correspond à vos critères actuels.</p>
+                    <p className="text-base font-bold text-slate-900">{t.noResultsTitle}</p>
+                    <p className="text-xs text-slate-500">{t.noResultsDesc}</p>
                   </div>
-                  <button 
-                    onClick={handleReset} 
+                  <button
+                    type="button"
+                    onClick={handleReset}
                     className="bg-white text-slate-800 text-xs font-bold px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition cursor-pointer shadow-xs"
                   >
-                    Réinitialiser les filtres
+                    {t.filters.reset}
                   </button>
                 </div>
               ) : (
@@ -567,10 +873,10 @@ export default function HomePage() {
                   {professors.map((prof) => {
                     const nomField = prof.Nom || prof.nom || '';
                     const prenomField = prof.Prénom || prof.prenom || '';
-                    const fullName = (nomField || prenomField) ? `${prenomField} ${nomField}`.trim() : (prof.name || 'Professeur');
+                    const fullName = (nomField || prenomField) ? `${prenomField} ${nomField}`.trim() : (prof.name || t.defaultTeacher);
                     const photo = prof.photo_URL || prof.photo_url || prof.photo || prof.avatar_url;
-                    const city = formatCleanText(prof.ville || prof.city) || "Maroc";
-                    const subject = formatCleanText(prof.matiere || prof.subject) || "Soutien scolaire";
+                    const city = formatCleanText(prof.ville || prof.city) || t.defaultCity;
+                    const subject = formatCleanText(prof.matiere || prof.subject) || t.defaultSubject;
                     const levelText = formatCleanText(prof.niveau || prof.level);
                     const price = Number(prof.tarif !== undefined && prof.tarif !== null ? prof.tarif : prof.price) || 0;
 
@@ -593,7 +899,7 @@ export default function HomePage() {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                           <div className="absolute top-3 left-3 bg-black/40 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/10 flex items-center gap-1.5">
                             <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                            Vérifié
+                            {t.verified}
                           </div>
                           <div className="absolute bottom-3 left-3 right-3 text-white">
                             <h3 className="text-lg font-black tracking-tight">{fullName}</h3>
@@ -609,14 +915,14 @@ export default function HomePage() {
                             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                               <div className="flex items-center gap-1">
                                 <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                                <span>5 (6 avis)</span>
+                                <span>5 (6 {t.reviewsSuffix})</span>
                               </div>
                               <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-0.5 rounded-full text-[10px]">
-                                Disponible
+                                {t.available}
                               </span>
                             </div>
                             <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-medium">
-                              <strong className="text-slate-900">{subject}</strong> {levelText ? `- Niveau : ${levelText}. ` : ''}Professeur qualifié prêt à vous accompagner vers la réussite.
+                              <strong className="text-slate-900">{subject}</strong> {levelText ? `- ${t.levelPrefix} ${levelText}. ` : ''}{t.teacherBioSuffix}
                             </p>
                           </div>
 
@@ -625,10 +931,10 @@ export default function HomePage() {
                               <div className="text-sm font-black text-slate-900">
                                 {price} MAD<span className="text-[10px] font-normal text-slate-500">/h</span>
                               </div>
-                              <div className="text-[10px] font-bold text-orange-700">1er cours offert</div>
+                              <div className="text-[10px] font-bold text-orange-700">{t.freeFirst}</div>
                             </div>
                             <span className="inline-flex items-center gap-1 text-xs font-extrabold text-orange-700 group-hover:gap-2 transition-all">
-                              Voir le profil <ChevronRight className="w-3.5 h-3.5" />
+                              {t.viewProfile} <ChevronRight className="w-3.5 h-3.5" />
                             </span>
                           </div>
                         </div>
@@ -647,15 +953,15 @@ export default function HomePage() {
         <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <div className="relative z-10 max-w-7xl mx-auto space-y-12">
           <SectionHeader
-            num="3"
-            label="Avantages"
-            title="Pourquoi choisir ProfMaroc ?"
-            subtitle="Une plateforme simple, transparente et 100% gratuite pour les familles."
+            num={t.section3.num}
+            label={t.section3.label}
+            title={t.section3.title}
+            subtitle={t.section3.subtitle}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {WHY_US.map((item, idx) => {
-              const Icon = item.icon;
+            {t.whyUs.map((item, idx) => {
+              const Icon = WHY_US_ICONS[idx];
               return (
                 <div key={idx} className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center">
@@ -674,15 +980,15 @@ export default function HomePage() {
       <section id="comment-ca-marche" className="bg-white border-y border-slate-200/60 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-7xl mx-auto space-y-14">
           <SectionHeader
-            num="4"
-            label="En 3 étapes"
-            title="Comment ça fonctionne ?"
-            subtitle="Trouvez et contactez votre professeur en toute simplicité."
+            num={t.section4.num}
+            label={t.section4.label}
+            title={t.section4.title}
+            subtitle={t.section4.subtitle}
           />
 
           <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">
             <div aria-hidden className="hidden md:block absolute top-[3.25rem] left-[16%] right-[16%] border-t-2 border-dashed border-orange-200" />
-            {STEPS.map((step) => (
+            {t.steps.map((step) => (
               <div key={step.n} className="relative bg-slate-50 p-10 rounded-[2.5rem] border border-slate-200/80 shadow-md space-y-5 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-lg shadow-md mx-auto ring-8 ring-white">
                   {step.n}
@@ -699,14 +1005,15 @@ export default function HomePage() {
       <section id="faq" className="relative overflow-hidden bg-slate-50 py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <div className="relative z-10 max-w-4xl mx-auto space-y-12">
-          <SectionHeader num="5" label="FAQ" title="Des questions ? Nous avons les réponses" />
+          <SectionHeader num={t.section5.num} label={t.section5.label} title={t.section5.title} />
 
           <div className="space-y-4">
-            {FAQ_ITEMS.map((item, index) => (
+            {t.faqItems.map((item, index) => (
               <div key={index} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                 <button
+                  type="button"
                   onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                  className="w-full p-6 text-left font-extrabold text-slate-900 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50"
+                  className="w-full p-6 text-start font-extrabold text-slate-900 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50"
                 >
                   <span className="text-sm sm:text-base">{item.q}</span>
                   <ChevronDown className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-300 ${openFaqIndex === index ? 'rotate-180 text-orange-600' : ''}`} />
@@ -721,9 +1028,9 @@ export default function HomePage() {
           </div>
 
           <p className="text-center text-xs text-slate-600">
-            Une autre question ?{' '}
+            {t.faqMoreStart}{' '}
             <Link href={ROUTES.contact} className="font-extrabold text-orange-700 hover:text-orange-800 underline underline-offset-2">
-              Contactez-nous
+              {t.faqMoreLink}
             </Link>
           </p>
         </div>
@@ -735,35 +1042,35 @@ export default function HomePage() {
         <span aria-hidden className="absolute -right-2 -bottom-10 font-serif font-black text-[11rem] leading-none text-white/10 select-none pointer-events-none">π</span>
 
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center relative z-10">
-          <div className="space-y-5 text-center md:text-left">
+          <div className="space-y-5 text-center md:text-start">
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/30 px-4 py-1.5 rounded-full text-xs font-bold">
               <UserPlus className="w-3.5 h-3.5" />
-              Rejoignez notre réseau
+              {t.banner.badge}
             </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight">
-              Vous êtes professeur ? Rejoignez ProfMaroc !
+              {t.banner.title}
             </h2>
             <p className="text-sm sm:text-base text-orange-50 leading-relaxed">
-              Créez votre profil, fixez vos tarifs librement et recevez directement les demandes des élèves près de chez vous.
+              {t.banner.desc}
             </p>
             <Link
               href={ROUTES.becomeTeacher}
               className="inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-orange-50 font-extrabold px-7 py-4 rounded-2xl text-xs sm:text-sm shadow-xl transition-all duration-300 hover:-translate-y-1 group"
             >
-              Créer mon profil
+              {t.banner.cta}
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition duration-200" />
             </Link>
           </div>
 
           <ul className="space-y-3">
-            {TEACHER_BENEFITS.map((b, i) => {
-              const Icon = b.icon;
+            {t.banner.benefits.map((text, i) => {
+              const Icon = TEACHER_BENEFIT_ICONS[i];
               return (
                 <li key={i} className="flex items-center gap-4 bg-white/15 border border-white/25 rounded-2xl px-5 py-4">
                   <div className="w-10 h-10 rounded-xl bg-white text-orange-600 flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-sm font-bold">{b.text}</span>
+                  <span className="text-sm font-bold">{text}</span>
                 </li>
               );
             })}
@@ -773,11 +1080,11 @@ export default function HomePage() {
 
       <SiteFooter onSelectSubject={handleFooterSubject} onOpenHelp={() => setIsHelpOpen(true)} />
 
-      <HelpModal 
-        isOpen={isHelpOpen} 
-        onClose={() => setIsHelpOpen(false)} 
-        helpSection={helpSection} 
-        setHelpSection={(section) => setHelpSection(section as HelpSectionType)} 
+      <HelpModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        helpSection={helpSection}
+        setHelpSection={(section) => setHelpSection(section as HelpSectionType)}
       />
 
     </main>
