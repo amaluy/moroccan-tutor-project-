@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Navbar from './components/Navbar';
 import HelpModal from './components/HelpModal';
@@ -13,7 +13,7 @@ import {
   Search, MapPin, BookOpen, CheckCircle2,
   Filter, ShieldCheck, GraduationCap, DollarSign, Laptop,
   Loader2, RefreshCcw, UserPlus, ChevronRight, Star, User,
-  ChevronDown, Sparkles, Users, Video, Wallet, BadgeCheck, Gift, X
+  ChevronDown, Users, Video, Wallet, BadgeCheck, Gift
 } from 'lucide-react';
 
 type HelpSectionType = 'recherche' | 'acceptee' | 'refusee' | 'avis' | 'inscription' | 'compte';
@@ -46,113 +46,17 @@ interface Professor {
   is_admin?: boolean;
 }
 
-interface MoroccoCity {
-  name: string;
-  nameMa: string;
-  region: string;
-  popular?: boolean;
-  isOnline?: boolean;
-}
-
-// ======================= VILLES DU MAROC =======================
-
-const MOROCCO_CITIES: MoroccoCity[] = [
-  { name: "En ligne", nameMa: "عن بُعد", region: "À distance", popular: true, isOnline: true },
-  { name: "Casablanca", nameMa: "الدار البيضاء", region: "Casablanca-Settat", popular: true },
-  { name: "Rabat", nameMa: "الرباط", region: "Rabat-Salé-Kénitra", popular: true },
-  { name: "Marrakech", nameMa: "مراكش", region: "Marrakech-Safi", popular: true },
-  { name: "Tanger", nameMa: "طنجة", region: "Tanger-Tétouan-Al Hoceïma", popular: true },
-  { name: "Fès", nameMa: "فاس", region: "Fès-Meknès", popular: true },
-  { name: "Agadir", nameMa: "أكادير", region: "Souss-Massa", popular: true },
-  { name: "Salé", nameMa: "سلا", region: "Rabat-Salé-Kénitra" },
-  { name: "Kénitra", nameMa: "القنيطرة", region: "Rabat-Salé-Kénitra" },
-  { name: "Témara", nameMa: "تمارة", region: "Rabat-Salé-Kénitra" },
-  { name: "Khémisset", nameMa: "الخميسات", region: "Rabat-Salé-Kénitra" },
-  { name: "Sidi Kacem", nameMa: "سيدي قاسم", region: "Rabat-Salé-Kénitra" },
-  { name: "Sidi Slimane", nameMa: "سيدي سليمان", region: "Rabat-Salé-Kénitra" },
-  { name: "Mohammedia", nameMa: "المحمدية", region: "Casablanca-Settat" },
-  { name: "El Jadida", nameMa: "الجديدة", region: "Casablanca-Settat" },
-  { name: "Settat", nameMa: "سطات", region: "Casablanca-Settat" },
-  { name: "Berrechid", nameMa: "برشيد", region: "Casablanca-Settat" },
-  { name: "Benslimane", nameMa: "بنسليمان", region: "Casablanca-Settat" },
-  { name: "Azemmour", nameMa: "أزمور", region: "Casablanca-Settat" },
-  { name: "Sidi Bennour", nameMa: "سيدي بنور", region: "Casablanca-Settat" },
-  { name: "Médiouna", nameMa: "مديونة", region: "Casablanca-Settat" },
-  { name: "Nouaceur", nameMa: "النواصر", region: "Casablanca-Settat" },
-  { name: "Safî", nameMa: "آسفي", region: "Marrakech-Safi" },
-  { name: "El Kelâa des Sraghna", nameMa: "قلعة السراغنة", region: "Marrakech-Safi" },
-  { name: "Essaouira", nameMa: "الصويرة", region: "Marrakech-Safi" },
-  { name: "Youssoufia", nameMa: "اليوسفية", region: "Marrakech-Safi" },
-  { name: "Ben Guerir", nameMa: "ابن جرير", region: "Marrakech-Safi" },
-  { name: "Tétouan", nameMa: "تطوان", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Larache", nameMa: "العرائش", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Ksar El Kébir", nameMa: "القصر الكبير", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Al Hoceïma", nameMa: "الحسيمة", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Fnideq", nameMa: "الفنيدق", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "M'diq", nameMa: "المضيق", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Chefchaouen", nameMa: "شفشاون", region: "Tanger-Tétouan-Al Hoceïma" },
-  { name: "Meknès", nameMa: "مكناس", region: "Fès-Meknès" },
-  { name: "Taza", nameMa: "تازة", region: "Fès-Meknès" },
-  { name: "Sefrou", nameMa: "صفرو", region: "Fès-Meknès" },
-  { name: "Ifrane", nameMa: "إفران", region: "Fès-Meknès" },
-  { name: "Azrou", nameMa: "أزرو", region: "Fès-Meknès" },
-  { name: "Errachidia", nameMa: "الرشيدية", region: "Drâa-Tafilalet" },
-  { name: "Ouarzazate", nameMa: "ورزازات", region: "Drâa-Tafilalet" },
-  { name: "Midelt", nameMa: "ميدلت", region: "Drâa-Tafilalet" },
-  { name: "Tinghir", nameMa: "تنغير", region: "Drâa-Tafilalet" },
-  { name: "Zagora", nameMa: "زاكورة", region: "Drâa-Tafilalet" },
-  { name: "Oujda", nameMa: "وجدة", region: "Oriental" },
-  { name: "Nador", nameMa: "الناظور", region: "Oriental" },
-  { name: "Berkane", nameMa: "بركان", region: "Oriental" },
-  { name: "Taourirt", nameMa: "تاوريرت", region: "Oriental" },
-  { name: "Jerada", nameMa: "جرادة", region: "Oriental" },
-  { name: "Inezgane", nameMa: "إنزكان", region: "Souss-Massa" },
-  { name: "Aït Melloul", nameMa: "آيت ملول", region: "Souss-Massa" },
-  { name: "Tiznit", nameMa: "تيزنيت", region: "Souss-Massa" },
-  { name: "Taroudant", nameMa: "تارودانت", region: "Souss-Massa" },
-  { name: "Béni Mellal", nameMa: "بني ملال", region: "Béni Mellal-Khénifra" },
-  { name: "Khénifra", nameMa: "خنيفرة", region: "Béni Mellal-Khénifra" },
-  { name: "Khouribga", nameMa: "خريبكة", region: "Béni Mellal-Khénifra" },
-  { name: "Fquih Ben Salah", nameMa: "الفقيه بن صالح", region: "Béni Mellal-Khénifra" },
-  { name: "Azilal", nameMa: "أزيلال", region: "Béni Mellal-Khénifra" },
-  { name: "Guelmim", nameMa: "كلميم", region: "Guelmim-Oued Noun" },
-  { name: "Tan-Tan", nameMa: "طانطان", region: "Guelmim-Oued Noun" },
-  { name: "Sidi Ifni", nameMa: "سيدي إفني", region: "Guelmim-Oued Noun" },
-  { name: "Laâyoune", nameMa: "العيون", region: "Laâyoune-Sakia El Hamra" },
-  { name: "Es-Semara", nameMa: "السمارة", region: "Laâyoune-Sakia El Hamra" },
-  { name: "Boujdour", nameMa: "بوجدور", region: "Laâyoune-Sakia El Hamra" },
-  { name: "Dakhla", nameMa: "الداخلة", region: "Dakhla-Oued Ed-Dahab" },
-];
-
 // ======================= TRADUCTIONS (EN / DARIJA) =======================
 
 const TRANSLATIONS: Record<Lang, {
-  langLabel: string;
-  flagSrc: string;
-  flagAlt: string;
-  badge: string;
   heroTitle: string;
   heroDescStart: string;
   heroDescBold: string;
   heroDescEnd: string;
-  ctaFind: string;
+  giveClasses: string;
+  signIn: string;
   verifiedProfiles: string;
   zeroFees: string;
-  searchBar: {
-    cityLabel: string;
-    cityPlaceholder: string;
-    subjectLabel: string;
-    allSubjects: string;
-    formatLabel: string;
-    allFormats: string;
-    inPerson: string;
-    online: string;
-    searchBtn: string;
-    popularTitle: string;
-    noCityMatch: string;
-    onlineShortcut: string;
-    clearCity: string;
-  };
   typingWords: string[];
   stats: { v: string; l: string }[];
   section1: { num: string; label: string; title: string; subtitle: string };
@@ -161,8 +65,6 @@ const TRANSLATIONS: Record<Lang, {
   filters: {
     title: string;
     reset: string;
-    city: string;
-    allCities: string;
     subject: string;
     allSubjects: string;
     level: string;
@@ -206,32 +108,14 @@ const TRANSLATIONS: Record<Lang, {
   };
 }> = {
   en: {
-    langLabel: 'الدارجة',
-    flagSrc: 'https://flagcdn.com/w40/ma.png',
-    flagAlt: 'Moroccan Flag',
-    badge: "Morocco's #1 tailored tutoring platform",
     heroTitle: "Find the best teacher",
     heroDescStart: "Browse freely among our qualified teachers across Morocco. ",
     heroDescBold: "No agency fees, 0 DH commission",
     heroDescEnd: ": contact your ideal tutor directly.",
-    ctaFind: "Find my teacher",
+    giveClasses: "Donner des cours",
+    signIn: "Se connecter",
     verifiedProfiles: "Verified Profiles",
     zeroFees: "0 DH fees",
-    searchBar: {
-      cityLabel: "City",
-      cityPlaceholder: "Search a city (Casablanca, Rabat, Oujda...)",
-      subjectLabel: "Subject",
-      allSubjects: "All subjects",
-      formatLabel: "Format",
-      allFormats: "All formats",
-      inPerson: "At home",
-      online: "Online",
-      searchBtn: "Search",
-      popularTitle: "Popular cities",
-      noCityMatch: "No city matches your search.",
-      onlineShortcut: "Online classes",
-      clearCity: "Clear city",
-    },
     typingWords: ["in Math", "in French", "in English", "in Physics", "in Biology", "in Arabic"],
     stats: [
       { v: "100%", l: "No agency fees" },
@@ -262,8 +146,6 @@ const TRANSLATIONS: Record<Lang, {
     filters: {
       title: "Filters",
       reset: "Reset",
-      city: "City",
-      allCities: "All cities",
       subject: "Subject",
       allSubjects: "All subjects",
       level: "Education level",
@@ -352,32 +234,14 @@ const TRANSLATIONS: Record<Lang, {
     },
   },
   ma: {
-    langLabel: 'EN',
-    flagSrc: 'https://flagcdn.com/w40/gb.png',
-    flagAlt: 'English Flag',
-    badge: "المنصة رقم 1 للدعم المدرسي فالمغرب",
     heroTitle: "لقى أحسن أستاذ",
     heroDescStart: "قلّب بحرية بين الأساتذة المؤهلين ديالنا فالمغرب كامل. ",
     heroDescBold: "بلا مصاريف وكالة، 0 درهم عمولة",
     heroDescEnd: ": تواصل مباشرة مع الأستاذ اللي يناسبك.",
-    ctaFind: "لقى الأستاذ ديالي",
+    giveClasses: "عطي دروس",
+    signIn: "تسجيل الدخول",
     verifiedProfiles: "بروفيلات موثّقة",
     zeroFees: "0 درهم مصاريف",
-    searchBar: {
-      cityLabel: "المدينة",
-      cityPlaceholder: "قلّب على مدينة (الدار البيضاء، الرباط، وجدة...)",
-      subjectLabel: "المادة",
-      allSubjects: "جميع المواد",
-      formatLabel: "الطريقة",
-      allFormats: "جميع الطرق",
-      inPerson: "فالدار",
-      online: "عن بُعد",
-      searchBtn: "قلّب",
-      popularTitle: "مدن معروفة",
-      noCityMatch: "ما كاينة تا مدينة بهاد السمية.",
-      onlineShortcut: "حصص عن بُعد",
-      clearCity: "مسح المدينة",
-    },
     typingWords: ["فـ الماط", "فـ الفرنسية", "فـ الإنجليزية", "فـ الفيزيك", "فـ علوم الحياة", "فـ العربية"],
     stats: [
       { v: "100%", l: "بلا مصاريف وكالة" },
@@ -408,8 +272,6 @@ const TRANSLATIONS: Record<Lang, {
     filters: {
       title: "الفلتر",
       reset: "إعادة تعيين",
-      city: "المدينة",
-      allCities: "جميع المدن",
       subject: "المادة",
       allSubjects: "جميع المواد",
       level: "المستوى الدراسي",
@@ -535,7 +397,7 @@ const DECOR_SYMBOLS = [
 // ======================= OUTILS =======================
 
 const normalize = (text: string) =>
-  text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0600-\u06FF]/g, "");
+  text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 
 const formatCleanText = (val: any): string => {
   if (!val) return '';
@@ -578,9 +440,6 @@ export default function HomePage() {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [selectedCity, setSelectedCity] = useState('');
-  const [cityQuery, setCityQuery] = useState('');
-  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
-
   const [selectedSubject, setSelectedSubject] = useState('');
   const [selectedLevel, setSelectedLevel] = useState('');
   const [priceRange, setPriceRange] = useState('');
@@ -589,46 +448,6 @@ export default function HomePage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const heroRef = useRef<HTMLDivElement>(null);
-  const citySearchRef = useRef<HTMLDivElement>(null);
-
-  const toggleLang = () => {
-    setLang((prev) => (prev === 'en' ? 'ma' : 'en'));
-    setCurrentWordIndex(0);
-    setCurrentText('');
-    setIsDeleting(false);
-  };
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (citySearchRef.current && !citySearchRef.current.contains(e.target as Node)) {
-        setIsCityDropdownOpen(false);
-      }
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsCityDropdownOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEsc);
-    };
-  }, []);
-
-  const filteredCities = useMemo(() => {
-    const q = normalize(cityQuery.trim());
-    if (!q) return MOROCCO_CITIES;
-    return MOROCCO_CITIES.filter((c) =>
-      normalize(c.name).includes(q) ||
-      normalize(c.nameMa).includes(q) ||
-      normalize(c.region).includes(q)
-    );
-  }, [cityQuery]);
-
-  const popularCities = useMemo(
-    () => MOROCCO_CITIES.filter((c) => c.popular && !c.isOnline),
-    []
-  );
 
   useEffect(() => {
     if (heroRef.current) {
@@ -640,16 +459,10 @@ export default function HomePage() {
     }
   }, []);
 
-  // Arrivée depuis une autre page (ex. footer) avec /?matiere=Maths ou /?ville=Casablanca
+  // Arrivée depuis une autre page (ex. footer) avec /?matiere=Maths
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const m = params.get('matiere');
-    const v = params.get('ville');
+    const m = new URLSearchParams(window.location.search).get('matiere');
     if (m && SUBJECTS.includes(m)) setSelectedSubject(m);
-    if (v) {
-      setSelectedCity(v);
-      setCityQuery(v);
-    }
   }, []);
 
   // Machine à écrire
@@ -706,10 +519,6 @@ export default function HomePage() {
           const cleanCity = normalize(selectedCity);
           results = results.filter(p => {
             const city = normalize(String(p.ville || p.city || ''));
-            const loc = normalize(String(p.lieu || p.location || ''));
-            if (cleanCity === normalize("En ligne")) {
-              return loc.includes("ligne") || city.includes("ligne");
-            }
             return city.includes(cleanCity) || cleanCity.includes(city);
           });
         }
@@ -764,29 +573,8 @@ export default function HomePage() {
     fetchProfessors();
   }, [selectedCity, selectedSubject, selectedLevel, priceRange, locationType]);
 
-  const handleSelectCity = (city: MoroccoCity) => {
-    if (city.isOnline) {
-      setSelectedCity("En ligne");
-      setLocationType("en_ligne");
-      setCityQuery(lang === 'ma' ? city.nameMa : city.name);
-    } else {
-      setSelectedCity(city.name);
-      setCityQuery(lang === 'ma' ? city.nameMa : city.name);
-    }
-    setIsCityDropdownOpen(false);
-  };
-
-  const handleClearCity = () => {
-    setSelectedCity('');
-    setCityQuery('');
-    if (locationType === 'en_ligne' && selectedCity === 'En ligne') {
-      setLocationType('');
-    }
-  };
-
   const handleReset = () => {
     setSelectedCity('');
-    setCityQuery('');
     setSelectedSubject('');
     setSelectedLevel('');
     setPriceRange('');
@@ -816,32 +604,37 @@ export default function HomePage() {
       dir={lang === 'ma' ? 'rtl' : 'ltr'}
       className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col justify-between selection:bg-orange-500 selection:text-white"
     >
-      {/* Bouton Drapeau EN / الدارجة */}
-      <button
-        type="button"
-        onClick={toggleLang}
-        aria-label="Switch language"
-        className="fixed top-20 right-4 z-50 flex items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200 hover:border-orange-400 shadow-lg hover:shadow-xl px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 transition-all duration-200 cursor-pointer"
-      >
-        <img
-          src={t.flagSrc}
-          alt={t.flagAlt}
-          className="w-5 h-3.5 object-cover rounded-[2px] border border-slate-200"
-        />
-        <span>{t.langLabel}</span>
-      </button>
-
       <Navbar
         isLoggedIn={false}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
         onLogoutClick={() => {}}
         onOpenHelp={() => setIsHelpOpen(true)}
+        selectedCity={selectedCity}
+        onSelectCity={(city) => {
+          if (city === 'En ligne') {
+            setLocationType('en_ligne');
+            setSelectedCity('');
+          } else {
+            setSelectedCity(city);
+          }
+        }}
+        onSelectSubject={(subject) => {
+          setSelectedSubject(subject);
+          scrollToId('professeurs');
+        }}
+        lang={lang}
+        onChangeLang={(newLang) => {
+          setLang(newLang);
+          setCurrentWordIndex(0);
+          setCurrentText('');
+          setIsDeleting(false);
+        }}
       />
 
-      {/* ================= HERO ================= */}
-      <section className="bg-white border-b border-slate-200/60 pt-16 pb-20 lg:pt-24 lg:pb-24 px-4 sm:px-8 relative overflow-visible">
-        <div className="absolute inset-0 pointer-events-none opacity-60 overflow-hidden" style={dotGrid} />
+      {/* ================= HERO (PLUS ÉPAIS / PLEINE HAUTEUR) ================= */}
+      <section className="bg-white border-b border-slate-200/60 min-h-[85vh] lg:min-h-[92vh] py-24 lg:py-36 px-4 sm:px-8 relative overflow-hidden flex items-center">
+        <div className="absolute inset-0 pointer-events-none opacity-60" style={dotGrid} />
         <HeroBackground3D />
         <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[700px] h-[700px] bg-orange-100/40 rounded-full blur-[160px] pointer-events-none -z-10" />
 
@@ -851,13 +644,8 @@ export default function HomePage() {
           </span>
         ))}
 
-        <div ref={heroRef} className="max-w-[90rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-start lg:ps-12">
-
-            <div className="inline-flex items-center gap-2 bg-orange-50 text-orange-700 border border-orange-200/80 px-4 py-1.5 rounded-full text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5 text-orange-600" />
-              <span>{t.badge}</span>
-            </div>
+        <div ref={heroRef} className="w-full max-w-[90rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+          <div className="lg:col-span-6 space-y-7 text-center lg:text-start lg:ps-12">
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.2] tracking-tight min-h-[140px] sm:min-h-[180px]">
               {t.heroTitle} <br />
@@ -873,15 +661,20 @@ export default function HomePage() {
               {t.heroDescEnd}
             </p>
 
-            <div className="flex justify-center lg:justify-start pt-1">
-              <button
-                type="button"
-                onClick={() => scrollToId('recherche-ville')}
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-7 py-4 rounded-2xl text-sm shadow-xl transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <Link
+                href="/donner-cours"
+                className="inline-flex items-center gap-2 bg-white hover:bg-orange-50 text-orange-600 border-2 border-orange-600 font-extrabold px-6 py-3.5 rounded-2xl text-sm shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
               >
-                <Search className="w-4 h-4" />
-                {t.ctaFind}
-              </button>
+                {t.giveClasses}
+              </Link>
+              <Link
+                href="/connexion"
+                className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-7 py-4 rounded-2xl text-sm shadow-xl transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+              >
+                <span>{t.signIn}</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
             </div>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs sm:text-sm font-semibold">
@@ -904,175 +697,6 @@ export default function HomePage() {
                 className="w-full h-auto object-contain mix-blend-multiply scale-125"
               />
             </div>
-          </div>
-        </div>
-
-        {/* ================= BARRE DE RECHERCHE VILLE (CAPSULE) ================= */}
-        <div id="recherche-ville" className="max-w-6xl mx-auto mt-12 relative z-30 scroll-mt-24">
-          <div className="bg-white rounded-3xl lg:rounded-full border border-slate-200/90 shadow-xl p-2.5 lg:ps-5 lg:pe-2.5 flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
-
-            {/* Champ Ville avec autocomplétion */}
-            <div ref={citySearchRef} className="relative flex-[1.5] flex items-center gap-3 px-3 py-2 rounded-2xl lg:rounded-full hover:bg-slate-50 transition">
-              <MapPin className="w-5 h-5 text-orange-600 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                  {t.searchBar.cityLabel}
-                </span>
-                <input
-                  type="text"
-                  value={cityQuery}
-                  onFocus={() => setIsCityDropdownOpen(true)}
-                  onChange={(e) => {
-                    setCityQuery(e.target.value);
-                    setIsCityDropdownOpen(true);
-                    if (!e.target.value.trim()) {
-                      setSelectedCity('');
-                    }
-                  }}
-                  placeholder={t.searchBar.cityPlaceholder}
-                  className="w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                />
-              </div>
-              {cityQuery && (
-                <button
-                  type="button"
-                  onClick={handleClearCity}
-                  aria-label={t.searchBar.clearCity}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-
-              {/* Dropdown autocomplétion toutes villes du Maroc */}
-              {isCityDropdownOpen && (
-                <div className="absolute top-full start-0 end-0 mt-3 bg-white rounded-3xl border border-slate-200 shadow-2xl p-4 z-50 max-h-96 overflow-y-auto">
-                  <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {t.searchBar.popularTitle}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleSelectCity({
-                          name: "En ligne",
-                          nameMa: "عن بُعد",
-                          region: "À distance",
-                          isOnline: true,
-                        })
-                      }
-                      className="text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-1 rounded-full transition cursor-pointer"
-                    >
-                      {t.searchBar.onlineShortcut}
-                    </button>
-                  </div>
-
-                  {!cityQuery.trim() && (
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {popularCities.map((c) => (
-                        <button
-                          type="button"
-                          key={c.name}
-                          onClick={() => handleSelectCity(c)}
-                          className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition cursor-pointer ${
-                            selectedCity === c.name
-                              ? 'bg-orange-600 text-white border-orange-600'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-orange-400'
-                          }`}
-                        >
-                          {lang === 'ma' ? c.nameMa : c.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {filteredCities.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-6 text-center">
-                      {t.searchBar.noCityMatch}
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
-                      {filteredCities.map((city) => {
-                        const isSelected = selectedCity === city.name;
-                        return (
-                          <button
-                            type="button"
-                            key={`${city.region}-${city.name}`}
-                            onClick={() => handleSelectCity(city)}
-                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-start transition cursor-pointer ${
-                              isSelected ? 'bg-orange-50 text-orange-700' : 'hover:bg-slate-50 text-slate-800'
-                            }`}
-                          >
-                            <span className="text-xs font-bold truncate">
-                              {lang === 'ma' ? city.nameMa : city.name}
-                            </span>
-                            <span className="text-[10px] text-slate-400 shrink-0">
-                              {city.region}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="hidden lg:block w-px h-10 bg-slate-200" />
-
-            {/* Champ Matière */}
-            <div className="flex-1 flex items-center gap-2.5 px-3 py-2 rounded-2xl lg:rounded-full hover:bg-slate-50 transition">
-              <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                  {t.searchBar.subjectLabel}
-                </span>
-                <select
-                  value={selectedSubject}
-                  onChange={(e) => setSelectedSubject(e.target.value)}
-                  className="w-full bg-transparent text-sm font-semibold text-slate-900 focus:outline-none cursor-pointer"
-                >
-                  <option value="">{t.searchBar.allSubjects}</option>
-                  {SUBJECTS.map((sub) => (
-                    <option key={sub} value={sub}>{sub}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="hidden lg:block w-px h-10 bg-slate-200" />
-
-            {/* Champ Format */}
-            <div className="flex-1 flex items-center gap-2.5 px-3 py-2 rounded-2xl lg:rounded-full hover:bg-slate-50 transition">
-              <Laptop className="w-4 h-4 text-slate-400 shrink-0" />
-              <div className="flex-1 min-w-0">
-                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                  {t.searchBar.formatLabel}
-                </span>
-                <select
-                  value={locationType}
-                  onChange={(e) => setLocationType(e.target.value)}
-                  className="w-full bg-transparent text-sm font-semibold text-slate-900 focus:outline-none cursor-pointer"
-                >
-                  <option value="">{t.searchBar.allFormats}</option>
-                  <option value="domicile">{t.searchBar.inPerson}</option>
-                  <option value="en_ligne">{t.searchBar.online}</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Bouton Rechercher */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsCityDropdownOpen(false);
-                scrollToId('professeurs');
-              }}
-              className="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-7 py-4 rounded-2xl lg:rounded-full text-sm shadow-lg transition cursor-pointer shrink-0"
-            >
-              <Search className="w-4 h-4" />
-              {t.searchBar.searchBtn}
-            </button>
           </div>
         </div>
       </section>
@@ -1164,29 +788,6 @@ export default function HomePage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> {t.filters.city}
-                    </label>
-                    <select
-                      value={selectedCity}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedCity(val);
-                        const match = MOROCCO_CITIES.find((c) => c.name === val);
-                        setCityQuery(match ? (lang === 'ma' ? match.nameMa : match.name) : val);
-                      }}
-                      className={selectClass}
-                    >
-                      <option value="">{t.filters.allCities}</option>
-                      {MOROCCO_CITIES.map((c) => (
-                        <option key={c.name} value={c.name}>
-                          {lang === 'ma' ? c.nameMa : c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                       <BookOpen className="w-3.5 h-3.5" /> {t.filters.subject}

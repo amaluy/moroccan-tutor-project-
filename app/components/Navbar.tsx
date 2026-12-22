@@ -218,6 +218,7 @@ export interface PublicNavbarProps {
   onSelectSubject?: (subject: string) => void;
   selectedCity?: string;
   lang?: 'en' | 'ma';
+  onChangeLang?: (lang: 'en' | 'ma') => void;
 }
 
 export default function PublicNavbar({
@@ -229,6 +230,8 @@ export default function PublicNavbar({
   onSelectSubject,
   selectedCity = '',
   lang = 'en',
+  onChangeLang,
+  onSelectCity,
 }: PublicNavbarProps) {
   const [openDropdown, setOpenDropdown] = useState<'matieres' | null>(null);
   const popularCities = useMemo(
@@ -270,11 +273,10 @@ export default function PublicNavbar({
     return () => clearTimeout(timer);
   }, [citiesHost]);
 
-  // La page d'accueil lit déjà ?ville=... et filtre les professeurs
   const handlePickCity = (cityName: string) => {
     setOpenDropdown(null);
-    const query = cityName ? `?ville=${encodeURIComponent(cityName)}` : '';
-    window.location.assign(`/${query}#professeurs`);
+    onSelectCity?.(cityName);
+    document.getElementById('professeurs')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -357,33 +359,28 @@ export default function PublicNavbar({
             </button>
           </div>
 
-          {/* DROITE : Actions publiques */}
-          <div className="flex items-center gap-3">
-            <Link
-              href="/donner-cours"
-              className="hidden sm:inline-flex border border-brand-600 text-brand-600 hover:bg-brand-600 hover:text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm"
-            >
-              Donner des cours
-            </Link>
-
-            {isLoggedIn && onLogoutClick ? (
-              <button
-                type="button"
-                onClick={onLogoutClick}
-                className="bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Déconnexion</span>
-              </button>
-            ) : (
-              <Link
-                href="/connexion"
-                className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5"
-              >
-                <span>Se connecter</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            )}
+          {/* DROITE : langue */}
+          <div dir="ltr" className="flex items-center gap-2 text-sm font-bold">
+            <img
+              src="https://flagcdn.com/w40/ma.png"
+              alt="Drapeau du Maroc"
+              className="h-4 w-6 rounded-[3px] object-cover"
+            />
+            {(['en', 'ma'] as const).map((code, i) => (
+              <span key={code} className="flex items-center gap-2">
+                {i > 0 && <span className="text-gray-300">|</span>}
+                <button
+                  type="button"
+                  aria-pressed={lang === code}
+                  onClick={() => lang !== code && onChangeLang?.(code)}
+                  className={`cursor-pointer transition ${
+                    lang === code ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'
+                  }`}
+                >
+                  {code === 'en' ? 'ENG' : 'MAR'}
+                </button>
+              </span>
+            ))}
           </div>
 
         </div>
