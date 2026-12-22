@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import Logo from '@/app/components/Logo';
 import Link from 'next/link';
 import {
   MapPin, BookOpen, ChevronDown,
   HelpCircle, Menu, X, Home, Info, ArrowRight, LogOut,
-  Search, Laptop
+  Search
 } from 'lucide-react';
 
 interface MoroccoCity {
@@ -90,6 +92,121 @@ const MATIERES = [
   "Anglais", "Arabe", "Économie", "Informatique", "Aide aux devoirs"
 ];
 
+interface CitiesSectionProps {
+  cities: MoroccoCity[];
+  selectedCity: string;
+  lang: 'en' | 'ma';
+  onPick: (name: string) => void; // '' = retirer le filtre
+}
+
+const cleanText = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+function CitiesSection({ cities, selectedCity, lang, onPick }: CitiesSectionProps) {
+  const [query, setQuery] = useState('');
+  const [region, setRegion] = useState('ALL');
+  const ar = lang === 'ma';
+  const q = cleanText(query);
+
+  const local = cities.filter((c) => !c.isOnline);
+  const regions = Array.from(new Set(local.map((c) => c.region)));
+  const popular = local.filter((c) => c.popular);
+  const matches = local.filter((c) => [c.name, c.nameMa, c.region].some((v) => cleanText(v).includes(q)));
+  const name = (c: MoroccoCity) => (ar ? c.nameMa : c.name);
+
+  return (
+    <section id="villes" className="scroll-mt-20 bg-white px-4 py-20">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8">
+        <div className="flex w-full items-center gap-3 rounded-full bg-orange-50 px-4 py-3 focus-within:ring-2 focus-within:ring-orange-300">
+          <Search className="ms-2 h-6 w-6 shrink-0 text-orange-500" />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setRegion('ALL');
+            }}
+            placeholder={ar ? 'قلّب على مدينة...' : 'Où cherchez-vous un prof ?'}
+            className="min-w-0 flex-1 bg-transparent py-2 text-lg text-gray-900 !border-0 !outline-none !ring-0 !shadow-none"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label="Effacer" className="p-1 text-gray-400 cursor-pointer">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {q ? (
+          matches.length === 0 ? (
+            <p className="py-12 text-center text-sm text-gray-500">Aucune ville trouvée pour « {query} ».</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              {matches.map((c) => (
+                <button type="button" key={c.name} onClick={() => onPick(c.name)} className="flex items-center gap-3 rounded-3xl p-2.5 text-start hover:bg-orange-50 cursor-pointer">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-600">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold text-gray-900">{name(c)}</span>
+                    <span className="mt-1 block truncate text-sm text-gray-500">{c.region}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )
+        ) : region === 'ALL' ? (
+          <>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {popular.map((c) => (
+                <button
+                  type="button"
+                  key={c.name}
+                  onClick={() => onPick(c.name)}
+                  className={`py-2 transition hover:text-orange-600 cursor-pointer ${
+                    selectedCity === c.name ? 'text-orange-600' : 'text-gray-900'
+                  }`}
+                >
+                  <span className="block truncate text-xl font-black">{name(c)}</span>
+                </button>
+              ))}
+            </div>
+            <h2 className="mt-12 text-center text-3xl font-black text-gray-900 sm:text-4xl">{ar ? 'قلّب حسب الجهة' : 'Explorez par région'}</h2>
+            <div className="grid grid-cols-1 gap-x-10 gap-y-12 text-center sm:grid-cols-2 lg:grid-cols-4">
+              {regions.map((r) => (
+                <button type="button" key={r} onClick={() => setRegion(r)} className="group cursor-pointer">
+                  <span className="block truncate text-xl font-extrabold text-orange-600 group-hover:text-orange-800">{r}</span>
+                  <span className="block truncate text-xs text-gray-400">
+                    {local.filter((c) => c.region === r).slice(0, 3).map(name).join(', ')}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="py-4 text-center">
+            <button type="button" onClick={() => setRegion('ALL')} className="rounded-full bg-gray-100 px-4 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-200 cursor-pointer">
+              {ar ? 'جميع الجهات' : 'Toutes les régions'}
+            </button>
+            <h3 className="my-5 text-xl font-extrabold text-gray-900">{region}</h3>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              {local.filter((c) => c.region === region).map((c) => (
+                <button
+                  type="button"
+                  key={c.name}
+                  onClick={() => onPick(c.name)}
+                  className="rounded-full bg-orange-50 px-5 py-3 text-sm font-bold text-gray-900 transition hover:-translate-y-1 hover:bg-orange-100 cursor-pointer"
+                >
+                  {name(c)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
+}
+
 export interface PublicNavbarProps {
   isLoggedIn?: boolean;
   currentPage?: string;
@@ -109,74 +226,55 @@ export default function PublicNavbar({
   setIsMenuOpen,
   onLogoutClick,
   onOpenHelp,
-  onSelectCity,
   onSelectSubject,
   selectedCity = '',
   lang = 'en',
 }: PublicNavbarProps) {
-  const [openDropdown, setOpenDropdown] = useState<'villes' | 'matieres' | null>(null);
-  const [cityQuery, setCityQuery] = useState('');
-  const [activeRegion, setActiveRegion] = useState<string>('ALL');
-
-  const citiesWrapperRef = useRef<HTMLDivElement>(null);
-  const cityInputRef = useRef<HTMLInputElement>(null);
-
-  const isCitiesOpen = openDropdown === 'villes';
-
-  const regions = useMemo(() => {
-    const list = Array.from(new Set(MOROCCO_CITIES.filter((c) => !c.isOnline).map((c) => c.region)));
-    return ['ALL', ...list];
-  }, []);
-
+  const [openDropdown, setOpenDropdown] = useState<'matieres' | null>(null);
   const popularCities = useMemo(
     () => MOROCCO_CITIES.filter((c) => c.popular && !c.isOnline),
     []
   );
 
-  const filteredCities = useMemo(() => {
-    const q = cityQuery.trim().toLowerCase();
-    return MOROCCO_CITIES.filter((c) => {
-      if (c.isOnline) return false;
-      const matchesRegion = activeRegion === 'ALL' || c.region === activeRegion;
-      if (!matchesRegion) return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.nameMa.includes(q) ||
-        c.region.toLowerCase().includes(q)
-      );
-    });
-  }, [cityQuery, activeRegion]);
-
   useEffect(() => {
-    if (isCitiesOpen) {
-      const timer = setTimeout(() => cityInputRef.current?.focus(), 70);
-      return () => clearTimeout(timer);
-    }
-  }, [isCitiesOpen]);
-
-  useEffect(() => {
-    const onOutside = (e: MouseEvent) => {
-      if (citiesWrapperRef.current && !citiesWrapperRef.current.contains(e.target as Node)) {
-        setOpenDropdown((prev) => (prev === 'villes' ? null : prev));
-      }
-    };
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpenDropdown(null);
     };
-    document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onEsc);
-    return () => {
-      document.removeEventListener('mousedown', onOutside);
-      document.removeEventListener('keydown', onEsc);
-    };
+    return () => document.removeEventListener('keydown', onEsc);
   }, []);
 
+  const isHome = usePathname() === '/';
+  const [citiesHost, setCitiesHost] = useState<HTMLDivElement | null>(null);
+
+  // Crée l'emplacement des villes juste après « How does it work? »
+  useEffect(() => {
+    const steps = isHome ? document.getElementById('comment-ca-marche') : null;
+    if (!steps) return;
+    const host = document.createElement('div');
+    steps.after(host);
+    setCitiesHost(host);
+    return () => {
+      host.remove();
+      setCitiesHost(null);
+    };
+  }, [isHome]);
+
+  // Arrivée depuis une autre page avec /#villes
+  useEffect(() => {
+    if (!citiesHost || window.location.hash !== '#villes') return;
+    const timer = setTimeout(
+      () => document.getElementById('villes')?.scrollIntoView({ behavior: 'smooth' }),
+      600
+    );
+    return () => clearTimeout(timer);
+  }, [citiesHost]);
+
+  // La page d'accueil lit déjà ?ville=... et filtre les professeurs
   const handlePickCity = (cityName: string) => {
-    onSelectCity?.(cityName);
     setOpenDropdown(null);
-    setCityQuery('');
-    document.getElementById('professeurs')?.scrollIntoView({ behavior: 'smooth' });
+    const query = cityName ? `?ville=${encodeURIComponent(cityName)}` : '';
+    window.location.assign(`/${query}#professeurs`);
   };
 
   return (
@@ -204,168 +302,15 @@ export default function PublicNavbar({
               ACCUEIL
             </Link>
 
-            {/* Méga-menu VILLES */}
-            <div ref={citiesWrapperRef} className="relative">
-              <button
-                type="button"
-                aria-expanded={isCitiesOpen}
-                onClick={() => setOpenDropdown((prev) => (prev === 'villes' ? null : 'villes'))}
-                className={`flex items-center gap-1.5 py-2 transition cursor-pointer ${
-                  isCitiesOpen || selectedCity ? 'text-brand-600' : 'hover:text-brand-600'
-                }`}
-              >
-                <MapPin className="w-4 h-4 text-brand-600" />
-                <span>{selectedCity ? `VILLES · ${selectedCity}` : 'VILLES'}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isCitiesOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              <div
-                className={`fixed left-1/2 -translate-x-1/2 top-16 w-[min(94vw,780px)] z-50 origin-top transition-all duration-300 ease-out ${
-                  isCitiesOpen ? 'visible opacity-100 translate-y-0 scale-100' : 'invisible opacity-0 -translate-y-3 scale-95'
-                }`}
-              >
-                <div className="mt-3 flex max-h-[calc(100vh-6rem)] flex-col gap-4 overflow-hidden rounded-[2.5rem] bg-white p-5 normal-case shadow-[0_24px_70px_-20px_rgba(234,88,12,0.35)] ring-1 ring-orange-100">
-                  {/* Recherche + En ligne */}
-                  <div className="flex items-center gap-2 rounded-full bg-orange-50 p-1.5 focus-within:ring-2 focus-within:ring-orange-300">
-                    <Search className="ms-3 w-4 h-4 shrink-0 text-orange-500" />
-                    <input
-                      ref={cityInputRef}
-                      type="text"
-                      value={cityQuery}
-                      onChange={(e) => {
-                        setCityQuery(e.target.value);
-                        setActiveRegion('ALL');
-                      }}
-                      placeholder={lang === 'ma' ? 'قلّب على مدينة...' : 'Où cherchez-vous un prof ?'}
-                      className="min-w-0 flex-1 bg-transparent py-2 text-sm text-gray-900 !border-0 !outline-none !ring-0 !shadow-none"
-                    />
-                    {cityQuery && (
-                      <button type="button" onClick={() => setCityQuery('')} aria-label="Effacer" className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer">
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handlePickCity('En ligne')}
-                      className="flex shrink-0 items-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-orange-700 active:scale-95 cursor-pointer"
-                    >
-                      <Laptop className="w-4 h-4" />
-                      {lang === 'ma' ? 'عن بُعد' : 'En ligne'}
-                    </button>
-                  </div>
-
-                  <div className="h-[22rem] min-h-0 overflow-y-auto px-1">
-                    {cityQuery.trim() ? (
-                      /* Résultats de recherche */
-                      filteredCities.length === 0 ? (
-                        <p className="py-20 text-center text-sm text-gray-500">Aucune ville trouvée pour « {cityQuery} ».</p>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          {filteredCities.map((c) => (
-                            <button
-                              type="button"
-                              key={c.name}
-                              onClick={() => handlePickCity(c.name)}
-                              className="flex items-center gap-3 rounded-3xl p-2.5 text-start transition hover:bg-orange-50 cursor-pointer"
-                            >
-                              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-600">
-                                <MapPin className="w-4 h-4" />
-                              </span>
-                              <span className="min-w-0">
-                                <span className="block truncate text-sm font-bold text-gray-900">{lang === 'ma' ? c.nameMa : c.name}</span>
-                                <span className="block truncate text-xs font-medium text-gray-400">{c.region}</span>
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )
-                    ) : activeRegion === 'ALL' ? (
-                      /* Accueil : grandes villes puis régions */
-                      <>
-                        <div className="grid grid-cols-6 gap-2">
-                          {popularCities.map((c) => (
-                            <button
-                              type="button"
-                              key={c.name}
-                              onClick={() => handlePickCity(c.name)}
-                              className={`rounded-[1.75rem] px-1 py-3 text-center transition hover:-translate-y-1 motion-reduce:transform-none cursor-pointer ${
-                                selectedCity === c.name ? 'bg-orange-600 text-white' : 'bg-orange-50 text-gray-900 hover:bg-orange-100'
-                              }`}
-                            >
-                              <span className="block truncate text-[13px] font-bold">{c.name}</span>
-                              <span className="block truncate text-xs font-medium opacity-60">{c.nameMa}</span>
-                            </button>
-                          ))}
-                        </div>
-                        <p className="mt-4 mb-2 px-2 text-xs font-semibold text-gray-400">Ou explorez par région</p>
-                        <div className="grid grid-cols-3 gap-2">
-                          {regions.slice(1).map((r) => (
-                            <button
-                              type="button"
-                              key={r}
-                              onClick={() => setActiveRegion(r)}
-                              className="rounded-3xl bg-gray-50 px-4 py-2.5 text-start transition hover:bg-white hover:shadow-lg hover:shadow-orange-100 cursor-pointer"
-                            >
-                              <span className="block truncate text-[13px] font-bold text-gray-900">{r}</span>
-                              <span className="block truncate text-[11px] font-medium text-gray-400">
-                                {MOROCCO_CITIES.filter((c) => c.region === r).slice(0, 3).map((c) => c.name).join(', ')}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    ) : (
-                      /* Une région */
-                      <div className="text-center">
-                        <button
-                          type="button"
-                          onClick={() => setActiveRegion('ALL')}
-                          className="rounded-full bg-gray-100 px-4 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-200 cursor-pointer"
-                        >
-                          Toutes les régions
-                        </button>
-                        <h3 className="my-5 text-xl font-extrabold text-gray-900">{activeRegion}</h3>
-                        <div className="flex flex-wrap justify-center gap-2.5">
-                          {filteredCities.map((c) => (
-                            <button
-                              type="button"
-                              key={c.name}
-                              onClick={() => handlePickCity(c.name)}
-                              className={`rounded-full px-5 py-3 text-sm font-bold transition hover:-translate-y-1 motion-reduce:transform-none cursor-pointer ${
-                                selectedCity === c.name ? 'bg-orange-600 text-white' : 'bg-orange-50 text-gray-900 hover:bg-orange-100'
-                              }`}
-                            >
-                              {lang === 'ma' ? c.nameMa : c.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Pied */}
-                  <div className="flex items-center justify-between px-2 text-xs">
-                    {selectedCity ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectCity?.('');
-                          setOpenDropdown(null);
-                        }}
-                        className="font-bold text-gray-500 hover:text-gray-900 cursor-pointer"
-                      >
-                        Réinitialiser la ville ({selectedCity})
-                      </button>
-                    ) : (
-                      <span className="text-gray-400">{MOROCCO_CITIES.length - 1} villes couvertes au Maroc</span>
-                    )}
-                    <Link href="/donner-cours" onClick={() => setOpenDropdown(null)} className="font-bold text-orange-600 hover:text-orange-700">
-                      Devenir professeur
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* VILLES : va à la section de la page d'accueil */}
+            <Link
+              href="/#villes"
+              onClick={() => document.getElementById('villes')?.scrollIntoView({ behavior: 'smooth' })}
+              className={`flex items-center gap-1.5 py-2 transition ${selectedCity ? 'text-brand-600' : 'hover:text-brand-600'}`}
+            >
+              <MapPin className="w-4 h-4 text-brand-600" />
+              <span>{selectedCity ? `VILLES · ${selectedCity}` : 'VILLES'}</span>
+            </Link>
 
             {/* Dropdown MATIÈRES */}
             <div
@@ -443,6 +388,18 @@ export default function PublicNavbar({
 
         </div>
       </nav>
+
+      {/* Section des villes, affichée dans la page d'accueil */}
+      {citiesHost &&
+        createPortal(
+          <CitiesSection
+            cities={MOROCCO_CITIES}
+            selectedCity={selectedCity}
+            lang={lang}
+            onPick={handlePickCity}
+          />,
+          citiesHost
+        )}
 
       {/* --- PANNEAU LATÉRAL (DRAWER PUBLIC) --- */}
       {isMenuOpen && (
